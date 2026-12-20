@@ -12,7 +12,7 @@ import {
 
 // Test data: 9:20 AM in New York on the seeded "today" (Walter's red call was at 9:00).
 const NOW = new Date('2030-01-15T14:20:00Z');
-const ENV = { DEMO_PATIENT_PHONE_3: '+15005550103', DEMO_CAREGIVER_PHONE_3: '+15005550187', TRIAGE_LINE_NUMBER: '+15005550009' };
+const ENV = { DEMO_PATIENT_PHONE_3: '+15005550103', DEMO_CAREGIVER_PHONE_3: '+15005550187' };
 
 function seeded() {
   const db = openDatabase(':memory:');
@@ -93,7 +93,7 @@ describe('read models', () => {
     const { db, config } = seeded();
     const s = buildSchedule(db, config, ENV, 'ruth-alvarez', NOW);
     expect(s?.whoMittenCalls[0]).toMatchObject({ name: 'Sofia Alvarez', phoneDisplay: '(•••) •••-0187', role: 'family' });
-    expect(s?.whoMittenCalls.at(-1)).toMatchObject({ name: 'Riverside Oncology', role: 'clinic', detail: 'Clinic line' });
+    expect(s?.whoMittenCalls.at(-1)).toMatchObject({ name: 'Riverside Oncology', role: 'clinic', detail: 'Clinic line', phoneDisplay: 'Message played in the call' });
     expect(buildSchedule(db, config, ENV, 'joe-okafor', NOW)?.whoMittenCalls[0]?.phoneDisplay).toBe('(202) 555-0114');
   });
   test('call detail merges turns, slot notes and actions in time order', () => {
@@ -133,7 +133,7 @@ describe('read models', () => {
     const { db, config } = seeded();
     expect(buildJournal(db, config, 'nobody', NOW)).toBeNull();
     expect(buildCallDetail(db, config, 'nope', NOW)).toBeNull();
-    expect(buildDemo({ TWILIO_DEMO_NUMBER: '+14155550100' })).toEqual({ demoNumberDisplay: '(415) 555-0100' });
+    expect(buildDemo({ TWILIO_PHONE_NUMBER: '+14155550100' })).toEqual({ demoNumberDisplay: '(415) 555-0100' });
     expect(buildDemo({})).toEqual({ demoNumberDisplay: null });
   });
 });

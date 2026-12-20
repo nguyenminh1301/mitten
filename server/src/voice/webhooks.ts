@@ -14,9 +14,11 @@ import { readForm, sendJson, sendXml, type Route } from '../http/server.js';
 import { evaluate } from '../rules/evaluate.js';
 import { baseUrl, relaySocketUrl, type VoiceDeps } from './deps.js';
 import { isValidTwilioRequest } from './signature.js';
-import { conversationRelayTwiml, dialTwiml, hangupTwiml, sayTwiml } from './twiml.js';
+import { conversationRelayTwiml, hangupTwiml } from './twiml.js';
 
-export const TRIAGE_LINE_GREETING = 'You have reached the clinic triage line demo for Mitten. In a real clinic, a triage nurse would answer here. Goodbye.';
+/** Spoken in the same call after a red flag: the demo has one phone number, so the clinic is played, not dialled. */
+export const TRIAGE_LINE_GREETING = 'This is the clinic triage line for the Mitten demo. In a real clinic, a triage nurse would answer here. '
+  + 'Please call your care team about what you told Mitten. Goodbye.';
 
 const STATUS_MAP: Record<string, CallStatus> = {
   queued: 'queued', initiated: 'queued', ringing: 'ringing', 'in-progress': 'in_progress', answered: 'in_progress',
@@ -102,12 +104,8 @@ export function voiceRoutes(deps: VoiceDeps): Route[] {
           reason = null;
         }
         if (call && reason === 'red_flag') {
-          const triage = deps.env.TRIAGE_LINE_NUMBER?.trim();
-          const from = deps.env.TWILIO_DEMO_NUMBER?.trim();
-          if (triage && from) {
-            sendXml(res, dialTwiml(triage, from));
-            return;
-          }
+          sendXml(res, hangupTwiml(TRIAGE_LINE_GREETING));
+          return;
         }
         if (call && form.SessionStatus === 'failed' && call.outcome === null) {
           const patient = getPatient(db, call.patientId);
@@ -139,10 +137,6 @@ export function voiceRoutes(deps: VoiceDeps): Route[] {
         }
         res.writeHead(204).end();
       }),
-    },
-    {
-      method: 'POST', path: '/twilio/voice/triage-line',
-      handle: signed(deps, (_form, _url, res) => sendXml(res, sayTwiml(TRIAGE_LINE_GREETING, 1))),
     },
     {
       method: 'POST', path: '/twilio/alert/status',

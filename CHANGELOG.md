@@ -22,6 +22,10 @@ All notable changes to this project are recorded here.
 - Render hosting: a root `start` script, Node 24 pinned in `.node-version`, and Twilio webhook URLs that fall back to the Render service URL when `PUBLIC_BASE_URL` is unset.
 - LLM benchmark: 20 scripted check-in probes, a runner that records time to first token and correct tool calls per provider, and the rule that picks the showcase provider (`npm run bench -w server`).
 
+### Changed
+
+- Phone setup uses one Twilio number (`TWILIO_PHONE_NUMBER`) and the owner's phone as the demo patient (`DEMO_PATIENT_PHONE`): a red flag plays the clinic triage-line message in the same call instead of dialling a second number, and the triage-line webhook is removed.
+
 ### Fixed
 
 - Dashboard: transcripts no longer repeat each stored answer, seeded answers follow the patient line that gave them, today's calls are in time order, open alerts list urgent first, alert notes use the same wording on every screen, and call summaries no longer say both "tingling" and "no cold tingling".

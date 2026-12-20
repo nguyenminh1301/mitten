@@ -21,7 +21,7 @@ export function voiceHarness(opts: { turns?: MockTurn[][]; env?: NodeJS.ProcessE
   const clock = fixedClock(NOW);
   const db = openDatabase(':memory:');
   const env: NodeJS.ProcessEnv = {
-    TWILIO_AUTH_TOKEN: TOKEN, PUBLIC_BASE_URL: BASE, TWILIO_DEMO_NUMBER: '+15005550000', TRIAGE_LINE_NUMBER: '+15005550009',
+    TWILIO_AUTH_TOKEN: TOKEN, PUBLIC_BASE_URL: BASE, TWILIO_PHONE_NUMBER: '+15005550000',
     DEMO_PATIENT_PHONE_3: '+15005550003', DEMO_CAREGIVER_PHONE_3: '+15005550013', DEMO_CAREGIVER_PHONE_2: '+15005550012',
     ...opts.env,
   };

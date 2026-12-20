@@ -31,10 +31,6 @@ export function conversationRelayTwiml(input: {
   return `${XML_HEAD}<Response><Connect${attrs({ action: input.actionUrl })}><ConversationRelay${relay}>${params}</ConversationRelay></Connect></Response>`;
 }
 
-export function dialTwiml(to: string, callerId: string): string {
-  return `${XML_HEAD}<Response><Dial${attrs({ callerId })}>${escapeXml(to)}</Dial></Response>`;
-}
-
 export function hangupTwiml(sayFirst?: string): string {
   const say = sayFirst ? `<Say>${escapeXml(sayFirst)}</Say>` : '';
   return `${XML_HEAD}<Response>${say}<Hangup/></Response>`;
