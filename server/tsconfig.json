@@ -10,7 +10,6 @@
     "src",
     "test",
     "scripts",
-    "bench",
     "vitest.config.ts"
   ]
 }

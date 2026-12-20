@@ -9,8 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --config ../eslint.config.js .",
-    "llm:smoke": "tsx scripts/llm-smoke.ts",
-    "bench": "tsx bench/run.ts"
+    "llm:smoke": "tsx scripts/llm-smoke.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

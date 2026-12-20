@@ -18,7 +18,7 @@ The caregiver dashboard shows today's calls, a live transcript, alerts, each pat
 
 - Twilio Voice and ConversationRelay for the phone call, speech-to-text and text-to-speech.
 - A Node.js and TypeScript server that runs the call session, the rules engine and the scheduler, and serves the dashboard.
-- Gemini and DeepSeek as the product's language models, behind one adapter. Gemini is used for development and test calls; DeepSeek is the showcase model if the benchmark shows it is fast enough on calls.
+- Gemini (free tier) as the product's language model, behind one adapter with a scripted mock for tests.
 - SQLite, rebuilt from sample data on every start.
 - React and Vite for the dashboard.
 - Hosted on Render.

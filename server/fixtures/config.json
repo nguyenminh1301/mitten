@@ -10,9 +10,7 @@
   "voice": { "language": "en-US", "ttsProvider": null, "voice": null, "transcriptionProvider": null, "alertRepeat": 2, "caregiverAlertCooldownMinutes": 30, "manualCallCooldownSeconds": 120, "speechWordsPerMinute": 160, "endPaddingMs": 800 },
   "scheduler": { "tickSeconds": 30, "ringTimeoutSeconds": 30, "catchUpMinutes": 60 },
   "dashboard": { "viewerName": "Sam Rivera", "clinicName": "Riverside Oncology", "journalDays": 14, "trendDays": 7, "retryDelayOptionsMinutes": [15, 30, 60], "missedCallOptions": [1, 2, 3], "maxMedications": 8, "sseHeartbeatSeconds": 25 },
-  "benchmark": { "repetitions": 5, "requestGapMs": 4000, "maxExtraFirstTokenMs": 300, "minToolCallRate": 0.9 },
   "llm": {
-    "dev": { "provider": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "apiKeyEnv": "GEMINI_API_KEY", "temperature": 0.3, "maxTokens": 300, "timeoutMs": 8000, "retryBackoffMs": 1000, "extraBody": {} },
-    "showcase": { "provider": "deepseek", "baseUrl": "https://api.deepseek.com", "model": "deepseek-flash", "apiKeyEnv": "DEEPSEEK_API_KEY", "temperature": 0.3, "maxTokens": 300, "timeoutMs": 8000, "retryBackoffMs": 1000, "extraBody": { "thinking": { "type": "disabled" } } }
+    "dev": { "provider": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "apiKeyEnv": "GEMINI_API_KEY", "temperature": 0.3, "maxTokens": 300, "timeoutMs": 8000, "retryBackoffMs": 1000, "extraBody": {} }
   }
 }

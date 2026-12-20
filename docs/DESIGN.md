@@ -66,7 +66,7 @@ All patients, caregivers and clinics are sample data. No real patient data is co
 Twilio number ─(voice)─> ConversationRelay ─(WebSocket, text)─> Call server (Node.js + TypeScript)
                                                                  ├─ Session: per-call state, slot tracker
                                                                  ├─ Emergency keyword guard (every utterance)
-                                                                 ├─ LLM adapter: gemini | deepseek | mock
+                                                                 ├─ LLM adapter: gemini | mock
                                                                  ├─ Tools: record_* → validate → store → rules
                                                                  ├─ Rules engine: config thresholds → red / yellow / green
                                                                  ├─ Actions: clinic triage message or 911 line, caregiver alert
@@ -111,10 +111,9 @@ Greeting + confirm right person (+ first-call disclaimer)
 
 ### 3.4 LLM providers
 
-- One `LlmAdapter` interface; providers chosen by config, no code change. Gemini and DeepSeek share one OpenAI-compatible adapter (base URL, model and key name come from the profile).
-- `LLM_PROFILE=dev` uses Gemini (free key) for almost all work; `LLM_PROFILE=showcase` uses DeepSeek for video recording and the judging deployment, if the latency check below allows it.
+- One `LlmAdapter` interface; providers chosen by config, no code change. Gemini runs through an OpenAI-compatible adapter (base URL, model and key name come from the profile).
+- `LLM_PROFILE=dev` uses Gemini on its free tier for every call, including the video and the judging window (decision 2026-12-20).
 - A `mock` adapter replays scripted tool calls so tests and rule checks cost nothing.
-- Before choosing the showcase provider, run the same scripted conversations through both and compare time to first token and correct-tool-call rate.
 
 ### 3.5 Data model (SQLite)
 
@@ -140,7 +139,6 @@ The database is seeded from fixture files on every boot, so a wiped disk only lo
 | Twilio Voice (outbound) | "Call now" and scheduled check-ins to the demo patient's phone | per minute; international rates when that phone is outside the US |
 | Twilio Messaging | optional SMS channel, off by default | needs US A2P 10DLC or toll-free verification, not done for the hackathon |
 | Gemini API | default LLM | free tier, rate limited |
-| DeepSeek API | showcase LLM | paid, approval per use |
 | Render | hosting | Starter instance on the owner's credit |
 
 ## 4. Decisions
@@ -175,6 +173,7 @@ The database is seeded from fixture files on every boot, so a wiped disk only lo
 | 2026-12-13 | Check-in tools add `record_identity` and `decline_medical_advice` | Wrong-person handling and the no-advice line go through tools the server checks |
 | 2026-12-20 | One Twilio number (`TWILIO_PHONE_NUMBER`) plus the owner's own phone as the demo patient (`DEMO_PATIENT_PHONE`); the clinic triage line is a message in the same call and caregiver alert calls are recorded, not dialled. Replaces the 2026-12-13 rows on the triage number, caregiver voice alerts and Dev Phone | Owner's choice: setup with four numbers was too complex; same pattern as the owner's earlier Twilio project |
 | 2026-12-20 | A fall where the patient cannot get up, or hit their head, joins the 911 path through the emergency keyword guard; saying goodbye or asking to hang up ends the call with a fixed line | First real test call: a reported fall raised no alert and the model improvised 911 advice, then repeated it after each goodbye. NIA advises calling 911 when you cannot get up after a fall |
+| 2026-12-20 | Gemini free tier for every call; DeepSeek and the provider benchmark (phase 08) are dropped | Owner's choice; no paid LLM, nothing to compare |
 | 2026-12-13 | One OpenAI-compatible adapter for Gemini and DeepSeek | Both expose the same streaming and tool-calling API; one code path to test |
 | 2026-12-13 | The public demo number always plays the disclaimer, and demo-line calls never change the seeded history used for follow-ups | Every caller there is new; the seeded story stays the same for every judge |
 | 2026-12-13 | Scheduler off by default (`SCHEDULER_ENABLED`); real Twilio calls and DeepSeek runs only with the owner's yes per run | Both cost money |
@@ -218,7 +217,7 @@ From the Devpost page, read 2026-12-13. The Rules page lists only dates; there i
 | Voice latency feels slow | Small fast model, short prompts, streaming, measured before the video |
 | LLM skips questions or ends early | Server refuses `finish_call` with empty slots |
 | LLM misses an emergency | Keyword guard independent of the LLM; rules on structured data |
-| Gemini free tier rate limits during judging | Showcase profile, backoff, scripted fallback line |
+| Gemini free tier rate limits during judging | Backoff, scripted fallback line |
 | Render free tier sleeps or wipes disk | Seed on boot, keep-alive ping, paid plan only for judging |
 | US SMS blocked without A2P registration | Caregiver alerts go by voice call; SMS channel kept off by default |
 | Clinical inaccuracy in front of oncology judges | Every rule and reminder cites a source; no advice beyond "contact your care team" |

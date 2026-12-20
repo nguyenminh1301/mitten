@@ -29,6 +29,10 @@ All notable changes to this project are recorded here.
 
 - Phone setup uses one Twilio number (`TWILIO_PHONE_NUMBER`) and the owner's phone as the demo patient (`DEMO_PATIENT_PHONE`): a red flag plays the clinic triage-line message in the same call instead of dialling a second number, and the triage-line webhook is removed.
 
+### Removed
+
+- LLM: the DeepSeek profile and the provider benchmark; every call uses Gemini on its free tier, and `DEEPSEEK_API_KEY` is no longer read.
+
 ### Fixed
 
 - Calls: when the patient says goodbye or asks to hang up or end the call, Mitten says one fixed closing line and ends the call, instead of asking the model again; the model is also told it cannot call anyone, so it no longer offers to call for help.
