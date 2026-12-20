@@ -6,6 +6,7 @@ All notable changes to this project are recorded here.
 
 ### Added
 
+- Docs: submission drafts in `docs/submission/`: the 300-word abstract, the demo video script and the Devpost text.
 - Docs: README with the demo line, safety boundaries, quick start and known limits, and `docs/architecture.md` with the call flow, conversation control and rules engine.
 - Calls: a fall where the patient cannot get up, or hit their head, takes the 911 path (fixed line, end of call, caregiver alert), citing the National Institute on Aging.
 - Agent workflow: rules, workspace, Git policy checks, secret scan and CI.
