@@ -42,6 +42,11 @@ describe('seed', () => {
     expect(getCaregivers(withEnv, 'margaret-chen')[0]).toMatchObject({ phone: '+15005550007', callable: true });
   });
 
+  test('a blank phone variable counts as unset, so that person is never called', () => {
+    const blank = seeded({ DEMO_CAREGIVER_PHONE_1: ' ' });
+    expect(getCaregivers(blank, 'margaret-chen')[0]).toMatchObject({ phone: '+12025550111', callable: false });
+  });
+
   test('today rows never start in the future', () => {
     const early = new Date('2030-01-15T13:00:00Z');   // 07:00 in Chicago, before Margaret's 08:30 call
     const db = seeded({}, early);
