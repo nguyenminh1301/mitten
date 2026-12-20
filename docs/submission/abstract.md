@@ -1,0 +1,9 @@
+Between chemotherapy infusions, cancer patients are home alone with changing side effects, and winter adds two dangers. It is flu season, and a fever while white blood cell counts are low is a medical emergency: the CDC says to call the doctor immediately at 100.4°F (38°C). Drugs such as oxaliplatin also make cold painful. Patients often wait too long to call.
+
+Mitten is a phone voice agent that calls each patient once a day. In about three minutes it asks about temperature, symptoms and whether they are getting better or worse, medication, cold sensitivity and sick contacts at home. It remembers the previous call, so it can ask, "Yesterday you mentioned nausea. How is it today?" It ends with a keep-warm reminder chosen from the answers.
+
+Safety decisions never rest on the language model. The model only talks and records answers through validated tools. A rules engine decides the level, and its red and emergency thresholds cite CDC, American Cancer Society, MD Anderson and MSK guidance. A fever ends the call with the clinic triage message and raises an alert for the family caregiver. Chest pain, trouble breathing, new confusion or a fall where the patient cannot get up get a fixed instruction to call 911, and a keyword check on every sentence catches emergency words. Mitten never gives medical advice and reads numbers back before saving them.
+
+A caregiver dashboard shows each patient's journal, trends, alerts, transcripts and call schedule. Judges can call a demo number and talk to Mitten as a sample patient.
+
+Mitten is built with Twilio ConversationRelay, Node.js and TypeScript, Gemini and DeepSeek, SQLite and React. It runs on sample data only and is not HIPAA compliant. A clinic would need clinical review of the thresholds, secure data handling and integration with its own triage workflow.
