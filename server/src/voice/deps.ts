@@ -17,8 +17,9 @@ export interface VoiceDeps {
 
 export const noCallEvents: CallEvents = { onCallEnded: () => Promise.resolve() };
 
+/** The public origin Twilio calls; on Render it falls back to the service's own onrender.com URL. */
 export function baseUrl(env: NodeJS.ProcessEnv): string {
-  const url = env.PUBLIC_BASE_URL?.trim().replace(/\/+$/, '');
+  const url = (env.PUBLIC_BASE_URL?.trim() || env.RENDER_EXTERNAL_URL?.trim())?.replace(/\/+$/, '');
   if (!url) throw new Error('Missing PUBLIC_BASE_URL');
   return url;
 }
