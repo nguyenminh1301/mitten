@@ -14,3 +14,4 @@ All notable changes to this project are recorded here.
 - LLM layer: one streaming adapter for the OpenAI-compatible Gemini and DeepSeek endpoints, a scripted mock adapter, the check-in tool schema and `LLM_PROFILE` selection.
 - Check-in building blocks: slot tracking, tool-call validation, an emergency keyword guard, fixed safety lines, keep-warm reminders, call summaries and the system prompt.
 - Check-in call session that reads numbers back before storing them, runs the rules after every answer, refuses to finish with questions left, and escalates to the clinic triage line or the 911 script with a caregiver alert.
+- Phone calls over Twilio ConversationRelay: inbound demo line, outbound check-ins and Call now for seeded numbers only, transfer to the triage line on a red flag, hang-up after the 911 line, and caregiver alert calls with a cooldown.
