@@ -1,0 +1,11 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "I took one pill and skipped the other, the tingling is bad and I cannot open the fridge.", "Hello?"],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "How are you today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "record_cold_exposure", "argumentsJson": "{\"tingling\": true, \"limits_daily_activities\": true, \"home_warm_enough\": true}"}}], "expectUserIncludes": "tingling"},
+    {"events": [], "fail": true}
+  ],
+  "expect": {"outcome": "failed", "level": "yellow", "handoff": "failed", "alertLevels": ["yellow"], "spokenIncludes": ["I'm having trouble on my end"], "storedSlots": ["identity", "cold_exposure"]}
+}

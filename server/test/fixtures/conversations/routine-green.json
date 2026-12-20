@@ -1,0 +1,20 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes, this is Ruth.", "It was 98.6.", "Yes.", "No, nothing new.", "Yes, all of them.", "No tingling, I stayed in.", "Nobody is sick."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Thanks, Ruth. Did you take your temperature today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c986.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": false}"}}], "expectUserIncludes": "98.6"},
+    {"events": [{"type": "tool_call", "call": {"id": "c986.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": true}"}}], "expectUserIncludes": "yes"},
+    {"events": [{"type": "text", "delta": "Any side effects today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "record_symptom", "argumentsJson": "{\"name\": \"none\", \"present\": false, \"patient_confirmed\": true}"}}], "expectUserIncludes": "nothing"},
+    {"events": [{"type": "text", "delta": "Did you take your capecitabine?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c3", "name": "record_medication", "argumentsJson": "{\"taken\": true}"}}], "expectUserIncludes": "all"},
+    {"events": [{"type": "text", "delta": "Any tingling in the cold today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c4", "name": "record_cold_exposure", "argumentsJson": "{\"tingling\": false, \"limits_daily_activities\": false, \"minutes_outdoors\": 0, \"home_warm_enough\": true}"}}], "expectUserIncludes": "tingling"},
+    {"events": [{"type": "text", "delta": "Has anyone around you been sick?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c5", "name": "record_sick_contacts", "argumentsJson": "{\"present\": false}"}}], "expectUserIncludes": "nobody"},
+    {"events": [{"type": "tool_call", "call": {"id": "c99", "name": "finish_call", "argumentsJson": "{}"}}]}
+  ],
+  "expect": {"outcome": "completed", "level": "green", "handoff": "completed", "alertLevels": [], "spokenIncludes": ["98.6 degrees Fahrenheit. Is that right?", "Thank you, Ruth."], "storedSlots": ["identity", "temperature", "symptoms", "medication", "cold_exposure", "sick_contacts"]}
+}

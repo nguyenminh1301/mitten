@@ -1,0 +1,11 @@
+{
+  "patientId": "walter-brooks",
+  "utterances": ["Yes, Walter here.", "It's 101.", "Yes."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Thanks, Walter. Did you take your temperature this morning?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c1010", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 101, \"patient_confirmed\": false}"}}], "expectUserIncludes": "101"},
+    {"events": [{"type": "tool_call", "call": {"id": "c1010", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 101, \"patient_confirmed\": true}"}}], "expectUserIncludes": "yes"}
+  ],
+  "expect": {"outcome": "transferred", "level": "red", "handoff": "red_flag", "alertLevels": ["red"], "spokenIncludes": ["I'm connecting you to your clinic's triage line now", "I'm letting Linda know"], "storedSlots": ["identity", "temperature"]}
+}

@@ -1,6 +1,7 @@
-import type { LlmAdapter, LlmEvent, LlmTurnRequest } from './types.js';
+import { LlmError, type LlmAdapter, type LlmEvent, type LlmTurnRequest } from './types.js';
 
-export interface MockTurn { expectUserIncludes?: string; events: LlmEvent[] }
+/** One scripted model turn; `fail` makes the turn throw like a provider outage. */
+export interface MockTurn { expectUserIncludes?: string; events: LlmEvent[]; fail?: boolean }
 
 /** Replays scripted turns in order and records every request. */
 export function createMockAdapter(turns: MockTurn[]): LlmAdapter & { remaining(): number; requests: LlmTurnRequest[] } {
@@ -20,6 +21,7 @@ export function createMockAdapter(turns: MockTurn[]): LlmAdapter & { remaining()
         throw new Error(`Mock LLM expected the user to say "${turn.expectUserIncludes}" but got "${userText}"`);
       }
       await Promise.resolve();
+      if (turn.fail) throw new LlmError('Mock provider failure', 'mock', 503, true);
       for (const event of turn.events) yield event;
       if (!turn.events.some((e) => e.type === 'done')) yield { type: 'done', firstTokenMs: 0, usage: null };
     },
