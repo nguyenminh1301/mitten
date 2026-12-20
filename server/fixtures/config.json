@@ -6,7 +6,7 @@
     "clauseBreaks": ["but", "and", "though", "although", "except"],
     "negationWindowWords": 3
   },
-  "call": { "maxCallMinutes": 6, "maxToolRoundsPerTurn": 4, "temperatureRangeF": [90, 110], "noteMaxChars": 500, "keepWarmMax": 2, "hints": ["Fahrenheit", "oxaliplatin", "tingling", "nausea", "diarrhea", "mouth sores"] },
+  "call": { "endPhrases": ["goodbye", "good bye", "good-bye", "bye bye", "hang up", "end the call", "end this call", "stop the call", "stop this call", "talk to you later"], "endNegators": ["don't", "do not", "not", "never", "no"], "maxCallMinutes": 6, "maxToolRoundsPerTurn": 4, "temperatureRangeF": [90, 110], "noteMaxChars": 500, "keepWarmMax": 2, "hints": ["Fahrenheit", "oxaliplatin", "tingling", "nausea", "diarrhea", "mouth sores"] },
   "voice": { "language": "en-US", "ttsProvider": null, "voice": null, "transcriptionProvider": null, "alertRepeat": 2, "caregiverAlertCooldownMinutes": 30, "manualCallCooldownSeconds": 120, "speechWordsPerMinute": 160, "endPaddingMs": 800 },
   "scheduler": { "tickSeconds": 30, "ringTimeoutSeconds": 30, "catchUpMinutes": 60 },
   "dashboard": { "viewerName": "Sam Rivera", "clinicName": "Riverside Oncology", "journalDays": 14, "trendDays": 7, "retryDelayOptionsMinutes": [15, 30, 60], "missedCallOptions": [1, 2, 3], "maxMedications": 8, "sseHeartbeatSeconds": 25 },

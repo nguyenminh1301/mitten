@@ -8,7 +8,7 @@ export interface LlmProfileConfig {
 export interface AppConfig {
   rules: RulesConfig;
   emergency: { keywords: string[]; negators: string[]; clauseBreaks: string[]; negationWindowWords: number };
-  call: { maxCallMinutes: number; maxToolRoundsPerTurn: number; temperatureRangeF: [number, number]; noteMaxChars: number; keepWarmMax: number; hints: string[] };
+  call: { endPhrases: string[]; endNegators: string[]; maxCallMinutes: number; maxToolRoundsPerTurn: number; temperatureRangeF: [number, number]; noteMaxChars: number; keepWarmMax: number; hints: string[] };
   voice: {
     language: string; ttsProvider: string | null; voice: string | null; transcriptionProvider: string | null; alertRepeat: number;
     caregiverAlertCooldownMinutes: number; manualCallCooldownSeconds: number; speechWordsPerMinute: number; endPaddingMs: number;
@@ -44,7 +44,7 @@ const SPEC: Spec = {
     missedMedicationDaysYellow: 'positive', missedCallsYellow: 'positive',
   },
   emergency: { keywords: 'stringList', negators: 'stringList', clauseBreaks: 'stringList', negationWindowWords: 'positive' },
-  call: { maxCallMinutes: 'positive', maxToolRoundsPerTurn: 'positive', temperatureRangeF: 'range', noteMaxChars: 'positive', keepWarmMax: 'nonNegative', hints: 'stringList' },
+  call: { endPhrases: 'stringList', endNegators: 'stringList', maxCallMinutes: 'positive', maxToolRoundsPerTurn: 'positive', temperatureRangeF: 'range', noteMaxChars: 'positive', keepWarmMax: 'nonNegative', hints: 'stringList' },
   voice: {
     language: 'string', ttsProvider: 'nullableString', voice: 'nullableString', transcriptionProvider: 'nullableString', alertRepeat: 'positive',
     caregiverAlertCooldownMinutes: 'nonNegative', manualCallCooldownSeconds: 'nonNegative', speechWordsPerMinute: 'positive', endPaddingMs: 'nonNegative',

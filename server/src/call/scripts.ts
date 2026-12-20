@@ -9,6 +9,7 @@ export const DISCLAIMER = 'Before we start, please know that this call does not 
 export const NO_MEDICAL_ADVICE = "I can't give medical advice. Please contact your care team about that.";
 export const LLM_FALLBACK = "I'm sorry, I'm having trouble on my end. If you need help, please contact your care team, or call 9 1 1 in an emergency. I'll try again later. Goodbye.";
 export const MAX_DURATION = "We're out of time for today's call. If anything feels wrong, please contact your care team. Goodbye.";
+export const PATIENT_ENDED = "Okay, I'll end our call now. If you need help, please contact your care team, or call 9 1 1 in an emergency. Goodbye.";
 export const WRONG_PERSON = "Sorry to bother you. I'll try again another time. Goodbye.";
 
 export const SYMPTOM_WORDS: Record<SymptomName, string> = {

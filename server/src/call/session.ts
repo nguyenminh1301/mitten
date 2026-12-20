@@ -13,11 +13,11 @@ import type { LlmAdapter, ChatMessage, ToolCall } from '../llm/types.js';
 import { CHECK_IN_TOOLS } from '../llm/tools.js';
 import { evaluate } from '../rules/evaluate.js';
 import type { RuleResult } from '../rules/types.js';
-import { detectEmergency } from './emergency-guard.js';
+import { detectEmergency, detectEndRequest } from './emergency-guard.js';
 import { chooseKeepWarmReminders } from './keep-warm.js';
 import { buildSystemPrompt } from './prompt.js';
 import {
-  emergencyScript, goodbye, LLM_FALLBACK, MAX_DURATION, NO_MEDICAL_ADVICE, readBackSeverity, readBackTemperature, redFlagScript,
+  emergencyScript, goodbye, LLM_FALLBACK, MAX_DURATION, NO_MEDICAL_ADVICE, PATIENT_ENDED, readBackSeverity, readBackTemperature, redFlagScript,
   welcomeGreeting, WRONG_PERSON,
 } from './scripts.js';
 import { emptySlots } from './slots.js';
@@ -144,6 +144,12 @@ export class CallSession {
         hits: [{ ruleId: 'emergency.keyword', level: 'emergency', reason: `Patient said: "${text.trim()}"` }],
       };
       this.escalate(result);
+      return;
+    }
+
+    if (detectEndRequest(text, config)) {
+      this.speakFixed(PATIENT_ENDED);
+      this.close('hung_up', 'completed');
       return;
     }
 

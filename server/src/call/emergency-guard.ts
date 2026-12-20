@@ -18,21 +18,23 @@ function matchesAt(tokens: string[], at: number, phrase: string[]): boolean {
   return phrase.length > 0 && phrase.every((p, k) => tokens[at + k] === p);
 }
 
+export interface PhraseRules { negators: string[]; clauseBreaks: string[]; negationWindowWords: number }
+
 /**
- * Finds an emergency phrase in a patient utterance that is not negated just before it.
+ * Finds one of `phrases` in an utterance that is not negated just before it.
  * A negator counts only within `negationWindowWords` tokens before the phrase and inside the same clause.
  */
-export function detectEmergency(utterance: string, config: AppConfig['emergency']): EmergencyMatch | null {
+export function findPhrase(utterance: string, phrases: string[], rules: PhraseRules): EmergencyMatch | null {
   const tokens = tokenize(utterance);
-  const keywords = config.keywords.map((k) => ({ keyword: k, phrase: tokenize(k) }));
-  const negators = config.negators.map(tokenize);
-  const breaks = new Set(config.clauseBreaks.map((b) => b.toLowerCase()));
+  const keywords = phrases.map((k) => ({ keyword: k, phrase: tokenize(k) }));
+  const negators = rules.negators.map(tokenize);
+  const breaks = new Set(rules.clauseBreaks.map((b) => b.toLowerCase()));
 
   for (let i = 0; i < tokens.length; i += 1) {
     for (const { keyword, phrase } of keywords) {
       if (!matchesAt(tokens, i, phrase)) continue;
       let start = i;
-      while (start > 0 && i - start < config.negationWindowWords) {
+      while (start > 0 && i - start < rules.negationWindowWords) {
         const previous = tokens[start - 1] ?? '';
         if (previous === BREAK || breaks.has(previous)) break;
         start -= 1;
@@ -47,4 +49,15 @@ export function detectEmergency(utterance: string, config: AppConfig['emergency'
     }
   }
   return null;
+}
+
+/** Finds an emergency phrase in a patient utterance that is not negated just before it. */
+export function detectEmergency(utterance: string, config: AppConfig['emergency']): EmergencyMatch | null {
+  return findPhrase(utterance, config.keywords, config);
+}
+
+/** True when the patient asks to end the call ("goodbye", "hang up"), unless they negate it ("don't hang up"). */
+export function detectEndRequest(utterance: string, config: Pick<AppConfig, 'emergency' | 'call'>): boolean {
+  const rules = { ...config.emergency, negators: config.call.endNegators };
+  return findPhrase(utterance, config.call.endPhrases, rules) !== null;
 }
