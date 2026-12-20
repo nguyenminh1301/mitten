@@ -120,6 +120,17 @@ describe('summary', () => {
     sickContacts: { present: true },
   });
   test('summary converts temperature to celsius', () => expect(summarizeCall(o, patient).summary).toContain('Temperature 98.6 °F (37.0 °C).'));
+  test('summary does not contradict a tingling symptom with the cold answer', () => {
+    const both = obs({
+      symptoms: [symptom('cold_tingling', { severity: 4 })], symptomsAsked: true,
+      coldExposure: { tingling: false, limitsDailyActivities: false, minutesOutdoors: null, homeWarmEnough: true },
+    });
+    const text = summarizeCall(both, patient).summary;
+    expect(text).toContain('4/10');
+    expect(text.toLowerCase()).not.toContain('no cold tingling');
+    expect(summarizeCall(obs({ coldExposure: { tingling: false, limitsDailyActivities: false, minutesOutdoors: 15, homeWarmEnough: null } }), patient).summary)
+      .toContain('No cold tingling, 15 min outdoors.');
+  });
   test('open items describe what to follow up tomorrow', () =>
     expect(summarizeCall(o, patient).openItems).toEqual(['nausea 4 out of 10 worse than before', 'missed medication', 'cold tingling that limits daily activities', 'someone sick at home']));
   test('closing read-back never judges a value', () => {

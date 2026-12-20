@@ -6,15 +6,9 @@ import { useView } from '../live.js';
 import { AppShell } from '../shell/AppShell.js';
 import { EMPTY_ART } from '../ui/art.js';
 import { Blob, Button, EmptyState, LinkButton, PageHead, Panel } from '../ui/kit.js';
-import { Load, NotifyPill } from './common.js';
+import { Load, NotifyPill, whatMittenDid } from './common.js';
 
 type Tab = 'open' | 'handled';
-
-function whatMittenDid(a: AlertView): string {
-  if (a.isEmergency) return 'Told to call 911';
-  if (a.title === 'Missed calls') return 'Tried again later';
-  return a.level === 'urgent' ? 'Sent to the clinic line' : 'Logged for the care team';
-}
 
 export function AlertRow({ a, now, onDone, busy }: { a: AlertView; now: Date; onDone?: () => void; busy?: boolean }) {
   const notify = a.notifications.find((n) => n.channel === 'voice');

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { NotificationView, UiLevel } from '../api-types.js';
+import type { AlertView, NotificationView, UiLevel } from '../api-types.js';
 import { formatTime } from '../format.js';
 import { EmptyState, Level, Pill, type LevelName } from '../ui/kit.js';
 
@@ -25,12 +25,20 @@ export function UiLevelBadge({ level, text, big }: { level: UiLevel; text?: stri
   return <Pill state="next">{text ?? 'No call yet'}</Pill>;
 }
 
-/** Family alert call status as a pill. */
-export function NotifyPill({ n, timeZone }: { n: NotificationView; timeZone: string }) {
+/** What Mitten did about an alert, in a few words. */
+export function whatMittenDid(a: AlertView): string {
+  if (a.isEmergency) return 'Told to call 911';
+  if (a.title === 'Missed calls') return 'Tried again later';
+  if (a.level === 'urgent') return 'Sent to the clinic line';
+  return a.title.startsWith('Tingling') ? 'Shared keep-warm tips' : 'Logged for the care team';
+}
+
+/** Family alert call status as a pill; `short` leaves out the name where the row already shows it. */
+export function NotifyPill({ n, timeZone, short = false }: { n: NotificationView; timeZone: string; short?: boolean }) {
   const first = n.caregiverName.split(' ')[0] ?? n.caregiverName;
   switch (n.status) {
-    case 'answered': return <Pill state="answered">{`${first} answered ${formatTime(n.at, timeZone).replace(/ [AP]M$/, '')}`}</Pill>;
-    case 'ringing': case 'queued': return <Pill state="ringing">{`Calling ${first}`}</Pill>;
+    case 'answered': return <Pill state="answered">{`${short ? 'Answered' : `${first} answered`} ${formatTime(n.at, timeZone).replace(/ [AP]M$/, '')}`}</Pill>;
+    case 'ringing': case 'queued': return <Pill state="ringing">{short ? 'Calling' : `Calling ${first}`}</Pill>;
     case 'noanswer': return <Pill state="none">No answer</Pill>;
     case 'failed': return <Pill state="none">Call failed</Pill>;
     case 'skipped': return <Pill state="next">Not called</Pill>;

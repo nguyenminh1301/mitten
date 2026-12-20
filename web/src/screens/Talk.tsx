@@ -27,7 +27,7 @@ export function Talk({ lines, patientName, typing = false }: { lines: Transcript
             </li>,
           );
         }
-        if (line.slotNote) items.push(<li key={`${i}-n`} className="mt-event"><Icon name={eventIcon(line)} size={14} stroke={2.2} />{line.slotNote}</li>);
+        if (line.slotNote && line.speaker !== 'system') items.push(<li key={`${i}-n`} className="mt-event"><Icon name={eventIcon(line)} size={14} stroke={2.2} />{line.slotNote}</li>);
         return items;
       })}
       {typing && (

@@ -21,3 +21,7 @@ All notable changes to this project are recorded here.
 - Dashboard screens: live call, alerts with Done, patients, journal, trends, call schedule editing, call detail, Call now and the public Try it page.
 - Render hosting: a root `start` script, Node 24 pinned in `.node-version`, and Twilio webhook URLs that fall back to the Render service URL when `PUBLIC_BASE_URL` is unset.
 - LLM benchmark: 20 scripted check-in probes, a runner that records time to first token and correct tool calls per provider, and the rule that picks the showcase provider (`npm run bench -w server`).
+
+### Fixed
+
+- Dashboard: transcripts no longer repeat each stored answer, seeded answers follow the patient line that gave them, today's calls are in time order, open alerts list urgent first, alert notes use the same wording on every screen, and call summaries no longer say both "tingling" and "no cold tingling".

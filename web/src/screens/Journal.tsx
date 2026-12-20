@@ -24,7 +24,7 @@ export function JournalBody({ v, now }: { v: PatientJournalView; now: Date }) {
                 <li key={e.callId} className="mt-need">
                   <EntryBlob e={e} />
                   <div>
-                    <p className="mt-need-title">{e.summary || (e.level === 'missed' ? 'Missed call.' : 'Call finished.')}</p>
+                    <p className="mt-need-title mt-journal-text">{e.summary || (e.level === 'missed' ? 'Missed call.' : 'Call finished.')}</p>
                     <p className="mt-need-meta">{relativeDay(e.startedAt, tz, now)} · {formatTime(e.startedAt, tz)}</p>
                   </div>
                   <div className="mt-need-side">
@@ -51,7 +51,7 @@ export function JournalBody({ v, now }: { v: PatientJournalView; now: Date }) {
                 {v.family.map((f, i) => (
                   <li key={f.name} className="mt-line"><Face name={f.name} size={40} />
                     <span className="mt-row-text"><b>{f.name}</b><small>{f.relationship}{i === 0 ? ' · first alert call' : ''}</small></span>
-                    {f.lastAlertCall && <NotifyPill n={f.lastAlertCall} timeZone={tz} />}
+                    {f.lastAlertCall && <NotifyPill n={f.lastAlertCall} timeZone={tz} short />}
                   </li>
                 ))}
               </ul>

@@ -77,6 +77,13 @@ function todayState(db: DatabaseSync, p: Patient, now: Date): TodayState {
   return { state: 'none', level: 'nodata', label: 'Not called yet', callId: null };
 }
 
+const capitalFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Today's planned call time in the patient's own day. */
+function plannedToday(db: DatabaseSync, p: Patient, now: Date): string {
+  return zonedDateTimeToInstant(localDate(now, p.timeZone), getCarePlan(db, p.id).callTime, p.timeZone).toISOString();
+}
+
 /** Next scheduled call: today's call time when still ahead and nothing completed today, else tomorrow's. */
 function nextCallAt(db: DatabaseSync, p: Patient, now: Date): string {
   const plan = getCarePlan(db, p.id);
@@ -146,11 +153,15 @@ export function buildLiveCall(db: DatabaseSync, _now: Date): LiveCallView | null
   };
 }
 
-export function buildAlerts(db: DatabaseSync, status: 'open' | 'handled'): AlertView[] {
-  return listAlerts(db, { openOnly: status === 'open' }).filter((a) => (status === 'open' ? !a.handledAt : !!a.handledAt)).map((a) => alertView(db, a));
-}
-
 const ORDER: Record<AlertView['level'], number> = { urgent: 0, watch: 1 };
+
+/** Open alerts: urgent first, then newest. Handled alerts: most recently handled first. */
+export function buildAlerts(db: DatabaseSync, status: 'open' | 'handled'): AlertView[] {
+  const views = listAlerts(db, { openOnly: status === 'open' }).filter((a) => (status === 'open' ? !a.handledAt : !!a.handledAt)).map((a) => alertView(db, a));
+  return status === 'open'
+    ? views.sort((a, b) => ORDER[a.level] - ORDER[b.level] || b.createdAt.localeCompare(a.createdAt))
+    : views.sort((a, b) => (b.handledAt ?? '').localeCompare(a.handledAt ?? ''));
+}
 
 export function buildOverview(db: DatabaseSync, config: AppConfig, now: Date): OverviewView {
   const patients = listPatients(db);
@@ -160,11 +171,11 @@ export function buildOverview(db: DatabaseSync, config: AppConfig, now: Date): O
     .filter(({ p, s, next }) => s.state === 'none' && localDate(new Date(next), p.timeZone) === localDate(now, p.timeZone))
     .sort((a, b) => a.next.localeCompare(b.next));
   const upNextState = ahead[0];
-  const today: TodayCallRow[] = states.map(({ p, s, next }) => ({
+  const today: TodayCallRow[] = states.map(({ p, s }) => ({
     patient: personRef(p), cycleDay: cycleDay(p, localDate(now, p.timeZone)),
-    time: s.callId ? (getCall(db, s.callId)?.startedAt ?? next) : next,
+    time: (s.callId ? getCall(db, s.callId)?.startedAt : undefined) ?? plannedToday(db, p, now),
     state: upNextState && upNextState.p.id === p.id ? 'up_next' : s.state, level: s.level, callId: s.callId,
-  }));
+  })).sort((a, b) => a.time.localeCompare(b.time));
   let upNext: UpNext | null = null;
   if (upNextState) {
     const items = followUps(db, upNextState.p);
@@ -173,7 +184,7 @@ export function buildOverview(db: DatabaseSync, config: AppConfig, now: Date): O
       followUps: items, topics: topicsFor(items), callable: upNextState.p.callable,
     };
   }
-  const open = buildAlerts(db, 'open').sort((a, b) => ORDER[a.level] - ORDER[b.level] || b.createdAt.localeCompare(a.createdAt));
+  const open = buildAlerts(db, 'open');
   const familyCalls = listNotifications(db, { sinceIso: new Date(now.getTime() - DAY_MS).toISOString() })
     .filter((n) => n.channel === 'voice').map((n) => notificationView(db, n)).reverse();
   return {
@@ -256,9 +267,8 @@ export function buildTrends(db: DatabaseSync, config: AppConfig, patientId: stri
 export function buildSchedule(db: DatabaseSync, config: AppConfig, env: NodeJS.ProcessEnv, patientId: string, now: Date): PatientScheduleView | null {
   const p = getPatient(db, patientId);
   if (!p) return null;
-  const order = ['First', 'Second', 'Third'];
-  const family = getCaregivers(db, p.id).map((c, i) => ({
-    name: c.name, detail: `${order[i] ?? `Number ${i + 1}`} · ${c.relationship}`, phoneDisplay: formatPhoneDisplay(c.phone, c.callable), role: 'family' as const, priority: c.priority,
+  const family = getCaregivers(db, p.id).map((c) => ({
+    name: c.name, detail: capitalFirst(c.relationship), phoneDisplay: formatPhoneDisplay(c.phone, c.callable), role: 'family' as const, priority: c.priority,
   }));
   const triage = env.TRIAGE_LINE_NUMBER?.trim();
   return {

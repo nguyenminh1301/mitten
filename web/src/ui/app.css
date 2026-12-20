@@ -11,3 +11,5 @@
 .mt-sevgrid .mt-sev-none{background:transparent;color:var(--ink-muted)}
 .mt-tile-watch{background:var(--watch-soft);border-color:var(--watch-line)}
 @media (min-width:601px){.mt-app-public{display:block;height:auto;overflow:visible}}
+.mt-journal-text{font-weight:500}
+.mt-strip .is-none::after{content:"–";color:var(--ink-muted)}
