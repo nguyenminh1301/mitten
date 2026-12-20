@@ -8,11 +8,11 @@ import type { TelephonyClient } from './telephony.js';
 export interface CallEvents { onCallEnded(callId: string, status: CallStatus): Promise<void> }
 
 export type { EventSink as ChangeEventSink } from '../events.js';
-import type { EventSink } from '../events.js';
+import type { EventBus, EventSink } from '../events.js';
 
 export interface VoiceDeps {
   db: DatabaseSync; config: AppConfig; clock: Clock; telephony: TelephonyClient; env: NodeJS.ProcessEnv;
-  llmFactory: () => LlmAdapter; callEvents: CallEvents; events?: EventSink;
+  llmFactory: () => LlmAdapter; callEvents: CallEvents; events?: EventSink | EventBus;
 }
 
 export const noCallEvents: CallEvents = { onCallEnded: () => Promise.resolve() };

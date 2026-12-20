@@ -46,5 +46,5 @@ server.on('error', (error) => {
   process.exit(1);
 });
 server.listen(port, () => {
-  console.log(`Mitten server listening on port ${port} (LLM profile ${profile})`);
+  console.log(`Mitten server listening on port ${port} (LLM profile ${profile}); dashboard at http://localhost:${port}/`);
 });
