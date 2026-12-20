@@ -63,8 +63,8 @@ export function AlertsBody({ alerts, tab, openCount, now, onTab, onDone, pending
         <div className="mt-col">
           <Panel title="What each level does">
             <ul className="mt-rows">
-              <li className="mt-line"><Blob level="urgent" /><span className="mt-row-text"><b>Urgent</b><small>Mitten transfers to the clinic and calls family.</small></span></li>
-              <li className="mt-line"><Blob level="watch" /><span className="mt-row-text"><b>Watch</b><small>Mitten gives tips and calls family.</small></span></li>
+              <li className="mt-line"><Blob level="urgent" /><span className="mt-row-text"><b>Urgent</b><small>Mitten hands off to the clinic and alerts family.</small></span></li>
+              <li className="mt-line"><Blob level="watch" /><span className="mt-row-text"><b>Watch</b><small>Mitten gives tips and alerts family.</small></span></li>
               <li className="mt-line"><Blob level="okay" /><span className="mt-row-text"><b>OK</b><small>Logged in the journal. No call.</small></span></li>
             </ul>
             <p className="mt-small" style={{ marginTop: 12 }}>Watch levels are product rules, not medical guidance.</p>

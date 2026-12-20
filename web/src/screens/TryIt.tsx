@@ -5,8 +5,8 @@ import { TRY_ART } from '../ui/art.js';
 import { Icon, LevelShape, LinkButton, type LevelName } from '../ui/kit.js';
 
 const TRIES: Array<[LevelName, string, string]> = [
-  ['urgent', "It's 101.", 'Transfers you to the clinic and calls family'],
-  ['watch', 'My fingers tingle at the fridge.', 'Gives keep-warm tips and calls family'],
+  ['urgent', "It's 101.", 'Plays the clinic line message and alerts family'],
+  ['watch', 'My fingers tingle at the fridge.', 'Gives keep-warm tips and alerts family'],
   ['okay', 'I forgot my nausea pill.', 'Notes it in the journal'],
   ['urgent', 'I have chest pain.', 'Tells you to hang up and call 911'],
 ];

@@ -28,4 +28,5 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Dashboard: the try page, alert legend and live call screen say that Mitten alerts family and plays the clinic line message, matching what the one-number demo does.
 - Dashboard: transcripts no longer repeat each stored answer, seeded answers follow the patient line that gave them, today's calls are in time order, open alerts list urgent first, alert notes use the same wording on every screen, and call summaries no longer say both "tingling" and "no cold tingling".
