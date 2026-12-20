@@ -11,3 +11,4 @@ All notable changes to this project are recorded here.
 - Rules engine that grades a check-in as emergency, red, yellow or green from structured answers, with config thresholds and a cited source for every clinical rule.
 - SQLite schema, repositories, zoned-time helpers and a validated configuration file.
 - Five seeded sample patients with a week of check-in history, rebuilt from fixtures on every server start.
+- LLM layer: one streaming adapter for the OpenAI-compatible Gemini and DeepSeek endpoints, a scripted mock adapter, the check-in tool schema and `LLM_PROFILE` selection.
