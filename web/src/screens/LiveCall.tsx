@@ -45,7 +45,7 @@ export function LiveCallBody({ call, elapsed }: { call: LiveCallView; elapsed: s
               <div className="mt-vstack">
                 <span><Level level="okay" text="No warning signs" big /></span>
                 <p className="mt-small" style={{ color: 'var(--ink)' }}>
-                  If {who} reports a warning sign, Mitten transfers {who} to the clinic{family ? ` and calls ${family}` : ''}.
+                  If {who} reports a warning sign, Mitten hands off to the clinic{family ? ` and alerts ${family}` : ''}.
                 </p>
               </div>
             </Panel>

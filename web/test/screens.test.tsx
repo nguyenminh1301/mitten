@@ -57,7 +57,7 @@ describe('screens render real API data', () => {
     const html = clean(renderToStaticMarkup(<LiveCallBody call={live} elapsed="1:05" />));
     expect(html).toContain('Temperature noted: 98.6 °F');
     expect(html).toContain('Asking now');
-    expect(html).toContain('calls Sofia');
+    expect(html).toContain('alerts Sofia');
     expect(html).toContain('Ruth is answering');
     const sys = renderToStaticMarkup(<LiveCallBody call={{ ...live, transcript: [{ speaker: 'system', text: 'Identity confirmed', at: live.startedAt, slotNote: 'Identity confirmed', flaggedRule: null }] }} elapsed="0:10" />);
     expect(sys.match(/Identity confirmed/g)).toHaveLength(1);
