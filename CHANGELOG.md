@@ -12,3 +12,4 @@ All notable changes to this project are recorded here.
 - SQLite schema, repositories, zoned-time helpers and a validated configuration file.
 - Five seeded sample patients with a week of check-in history, rebuilt from fixtures on every server start.
 - LLM layer: one streaming adapter for the OpenAI-compatible Gemini and DeepSeek endpoints, a scripted mock adapter, the check-in tool schema and `LLM_PROFILE` selection.
+- Check-in building blocks: slot tracking, tool-call validation, an emergency keyword guard, fixed safety lines, keep-warm reminders, call summaries and the system prompt.

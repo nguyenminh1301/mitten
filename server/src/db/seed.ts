@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Clock } from '../clock.js';
 import { parseAppConfig } from '../config/config.js';
 import type { CallHistoryEntry, CallOutcome, CallStatus, CallTrigger, Level } from '../domain.js';
+import { summarizeCall } from '../call/summary.js';
 import { evaluate } from '../rules/evaluate.js';
 import { addDays, localDate, zonedDateTimeToInstant } from '../time.js';
 import { createAlert, markAlertHandled } from './alerts.js';
@@ -12,7 +13,7 @@ import { writeConfig } from './config-store.js';
 import { openDatabase, transaction } from './database.js';
 import { createNotification } from './notifications.js';
 import { getObservations, saveObservation, type ObservationRecord } from './observations.js';
-import { getCaregivers, insertCaregiver, insertCarePlan, insertPatient, type CarePlan } from './patients.js';
+import { getCaregivers, getPatient, insertCaregiver, insertCarePlan, insertPatient, type CarePlan } from './patients.js';
 import type { NotificationStatus } from './notifications.js';
 
 export interface HistoryFixture {
@@ -24,7 +25,6 @@ export interface HistoryFixture {
   level: Level;
   observations: ObservationRecord[];
   turns: Array<{ speaker: 'patient' | 'agent'; text: string }>;
-  openItems: string[];
   alert: { handled: boolean; familyCall: NotificationStatus } | null;
 }
 
@@ -99,6 +99,8 @@ function seedPatient(db: DatabaseSync, p: PatientFixture, rules: ReturnType<type
     insertCaregiver(db, { id: c.id, patientId: p.id, name: c.name, phone: phone.phone, relationship: c.relationship, priority: c.priority, callable: phone.callable });
   }
   const caregivers = getCaregivers(db, p.id);
+  const patient = getPatient(db, p.id);
+  if (!patient) throw new FixtureError(p.id, 'patient insert failed');
 
   const timed = p.history.map((h) => {
     let start = zonedDateTimeToInstant(addDays(today, -h.daysAgo), h.time ?? p.carePlan.callTime, p.timeZone);
@@ -120,11 +122,12 @@ function seedPatient(db: DatabaseSync, p: PatientFixture, rules: ReturnType<type
     need(result.level === h.level, where, `level ${h.level} but the rules engine gives ${result.level}`);
 
     updateCallStatus(db, call.id, h.status, endedAt);
+    const notes = answered ? summarizeCall(getObservations(db, call.id), patient) : { summary: 'Call not answered', openItems: [] };
     finishCall(db, call.id, {
       outcome: h.outcome ?? (answered ? 'completed' : 'missed'),
       level: result.level,
-      summary: answered ? summaryLine(result.reasons) : 'Call not answered',
-      openItems: h.openItems,
+      summary: notes.summary,
+      openItems: notes.openItems,
       endedAt,
     });
 
@@ -143,10 +146,6 @@ function seedPatient(db: DatabaseSync, p: PatientFixture, rules: ReturnType<type
       need(h.alert === null, where, 'green call cannot carry an alert');
     }
   });
-}
-
-function summaryLine(reasons: string[]): string {
-  return reasons.length === 0 ? 'Check-in complete, nothing to escalate' : reasons.join('; ');
 }
 
 export function seedDatabase(db: DatabaseSync, fixtures: Fixtures, clock: Clock, env: NodeJS.ProcessEnv): void {
