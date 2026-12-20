@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DISCLAIMER } from '../../src/call/scripts.js';
+import { DISCLAIMER, PATIENT_ENDED } from '../../src/call/scripts.js';
 import { getCall, listTurns } from '../../src/db/calls.js';
 import type { MockTurn } from '../../src/llm/mock.js';
 import { createSessionHarness } from './session-harness.js';
@@ -54,6 +54,52 @@ describe('call session', () => {
     await h.session.handleUtterance('Yes.');
     h.session.handleInterrupt('Did you take your');
     expect(listTurns(h.db, h.callId).map((t) => t.text)).toContain('Did you take your');
+  });
+
+  test('ends the call with a fixed line when the patient says goodbye, without asking the model', async () => {
+    const h = createSessionHarness([identity, say('Please call 911 right now.')], { patientId: 'margaret-chen', trigger: 'inbound' });
+    h.session.start();
+    await h.session.handleUtterance('Yes.');
+    const requests = h.llm.requests.length;
+    await h.session.handleUtterance('Goodbye.');
+    expect(h.llm.requests.length).toBe(requests);
+    expect(listTurns(h.db, h.callId).at(-1)).toMatchObject({ speaker: 'agent', text: PATIENT_ENDED });
+    expect(getCall(h.db, h.callId)?.outcome).toBe('hung_up');
+    expect(h.output.handoff?.reason).toBe('completed');
+  });
+
+  test('asking to hang up or end the call ends it', async () => {
+    for (const words of ['Please hang up.', 'End the call now.', 'Bye bye.']) {
+      const h = createSessionHarness([identity, say('Did you take your temperature?')]);
+      h.session.start();
+      await h.session.handleUtterance('Yes.');
+      await h.session.handleUtterance(words);
+      expect(getCall(h.db, h.callId)?.outcome, words).toBe('hung_up');
+    }
+  });
+
+  test('a negated end request keeps the call going', async () => {
+    const h = createSessionHarness([identity, say('Did you take your temperature?'), say('Take your time.')]);
+    h.session.start();
+    await h.session.handleUtterance('Yes.');
+    await h.session.handleUtterance("Don't hang up, I'm getting the thermometer.");
+    expect(getCall(h.db, h.callId)?.status).toBe('in_progress');
+  });
+
+  test('an emergency said together with goodbye still takes the emergency path', async () => {
+    const h = createSessionHarness([identity, say('How are you?')]);
+    h.session.start();
+    await h.session.handleUtterance('Yes.');
+    await h.session.handleUtterance("I can't breathe. Goodbye.");
+    expect(getCall(h.db, h.callId)?.outcome).toBe('emergency');
+  });
+
+  test('the system prompt says Mitten cannot call anyone for help', async () => {
+    const h = createSessionHarness([identity, say('How are you?')]);
+    h.session.start();
+    await h.session.handleUtterance('Yes.');
+    const system = h.llm.requests[0]?.messages[0];
+    expect(system?.role === 'system' && system.content).toContain('You cannot call anyone');
   });
 
   test('hangup after the call ended is a no-op', async () => {

@@ -26,6 +26,7 @@ export function buildSystemPrompt(ctx: { patient: Patient; carePlan: CarePlan; o
     'For a temperature or a 0 to 10 score, call the tool with patient_confirmed false the first time. The server reads the number back to the patient. If the patient agrees, call the tool again with patient_confirmed true.',
     'If the patient feels warm, flushed, chilled or unwell and has not measured a temperature, ask them to take it now if they can.',
     'Never diagnose. Never say a value is fine or normal. Never suggest a medicine or a dose change.',
+    'You cannot call anyone or send help. Never offer to call someone or say that you will contact anyone.',
     'If the patient asks for medical advice, call decline_medical_advice and then continue the check-in.',
     'If the person is not the patient, call record_identity with confirmed false.',
     'When nothing is left to ask and the patient has nothing to add, call finish_call. Do not say goodbye yourself.',
