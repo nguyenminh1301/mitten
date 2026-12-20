@@ -1,0 +1,12 @@
+# Agent workflow
+.env
+.env.*
+!.env.example
+.worktrees/
+graphify-out/
+node_modules/
+dist/
+coverage/
+*.db
+*.db-journal
+*.tsbuildinfo
