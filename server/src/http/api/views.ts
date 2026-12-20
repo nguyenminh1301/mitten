@@ -270,12 +270,11 @@ export function buildSchedule(db: DatabaseSync, config: AppConfig, env: NodeJS.P
   const family = getCaregivers(db, p.id).map((c) => ({
     name: c.name, detail: capitalFirst(c.relationship), phoneDisplay: formatPhoneDisplay(c.phone, c.callable), role: 'family' as const, priority: c.priority,
   }));
-  const triage = env.TRIAGE_LINE_NUMBER?.trim();
   return {
     header: patientHeader(db, config, p, now), plan: getCarePlan(db, p.id),
     options: { retryDelayMinutes: config.dashboard.retryDelayOptionsMinutes, missedCalls: config.dashboard.missedCallOptions, maxMedications: config.dashboard.maxMedications },
     whoMittenCalls: [...family, {
-      name: config.dashboard.clinicName, detail: 'Clinic line', phoneDisplay: triage ? formatPhoneDisplay(triage, true) : 'Not set up',
+      name: config.dashboard.clinicName, detail: 'Clinic line', phoneDisplay: 'Message played in the call',
       role: 'clinic', priority: family.length + 1,
     }],
   };
@@ -320,7 +319,7 @@ export function buildCallPicks(db: DatabaseSync, now: Date): CallPickRow[] {
 }
 
 export function buildDemo(env: NodeJS.ProcessEnv): DemoView {
-  const number = env.TWILIO_DEMO_NUMBER?.trim();
+  const number = env.TWILIO_PHONE_NUMBER?.trim();
   return { demoNumberDisplay: number ? formatPhoneDisplay(number, false) : null };
 }
 

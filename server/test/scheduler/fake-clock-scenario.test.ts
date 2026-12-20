@@ -13,7 +13,7 @@ afterEach(() => close(h.server));
 
 describe('fake-clock scenario', () => {
   test('two days of missed calls for Margaret Chen', async () => {
-    h = voiceHarness({ env: { DEMO_PATIENT_PHONE_1: '+15005550001', DEMO_CAREGIVER_PHONE_1: '+15005550011' } });
+    h = voiceHarness({ env: { DEMO_PATIENT_PHONE: '+15005550001', DEMO_CAREGIVER_PHONE_1: '+15005550011' } });
     h.deps.callEvents = createMissedCallEvents({ db: h.db, config: h.config, clock: h.clock, notifier: createCaregiverCallNotifier(h.deps) });
     const base = await listen(h.server);
     const scheduler = createScheduler({ db: h.db, clock: h.clock, config: h.config, placeCall: (id, trigger) => placeCheckInCall(h.deps, id, trigger) });

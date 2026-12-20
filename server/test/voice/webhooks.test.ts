@@ -4,6 +4,7 @@ import { getDemoPersona } from '../../src/db/patients.js';
 import { LLM_FALLBACK, DISCLAIMER } from '../../src/call/scripts.js';
 import { conversationRelayTwiml, escapeXml, hangupTwiml, sayTwiml } from '../../src/voice/twiml.js';
 import { close, listen, relayParams, twilioPost, voiceHarness } from './voice-harness.js';
+import { TRIAGE_LINE_GREETING } from '../../src/voice/webhooks.js';
 
 let h: ReturnType<typeof voiceHarness>;
 afterEach(() => close(h.server));
@@ -59,12 +60,14 @@ describe('webhooks', () => {
     expect(xml).toContain('Am I speaking with Ruth?');
     expect(relayParams(xml).relayToken).toBe(call.relayToken);
   });
-  test('connect action dials the triage line on a red flag', async () => {
+  test('connect action plays the clinic line message in the same call on a red flag', async () => {
     h = voiceHarness();
     const base = await listen(h.server);
     const call = createCall(h.db, { patientId: 'walter-brooks', direction: 'outbound', trigger: 'manual', startedAt: h.clock.now().toISOString() });
     const xml = await (await twilioPost(base, `/twilio/voice/connect-action?callId=${call.id}`, { HandoffData: JSON.stringify({ callId: call.id, reason: 'red_flag' }), SessionStatus: 'ended' })).text();
-    expect(xml).toContain('<Dial callerId="+15005550000">+15005550009</Dial>');
+    expect(xml).toContain(escapeXml(TRIAGE_LINE_GREETING));
+    expect(xml).toContain('<Hangup/>');
+    expect(xml).not.toContain('<Dial');
   });
   test('connect action hangs up after an emergency', async () => {
     h = voiceHarness();
@@ -93,11 +96,6 @@ describe('webhooks', () => {
     await twilioPost(base, `/twilio/voice/status?callId=${call.id}`, { CallStatus: 'no-answer' });
     expect(getCall(h.db, call.id)?.status).toBe('no_answer');
     expect(h.ended).toEqual([[call.id, 'no_answer']]);
-  });
-  test('triage line answers with the demo greeting', async () => {
-    h = voiceHarness();
-    const base = await listen(h.server);
-    expect(await (await twilioPost(base, '/twilio/voice/triage-line', {})).text()).toContain('clinic triage line demo');
   });
   test('ended calls get no new relay session', async () => {
     h = voiceHarness();

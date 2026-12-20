@@ -20,8 +20,8 @@ export async function placeCheckInCall(deps: VoiceDeps, patientId: string, trigg
   const call = createCall(db, { patientId, direction: 'outbound', trigger, startedAt: clock.now().toISOString() });
   deps.events?.publish({ topic: 'calls', patientId, callId: call.id });
   try {
-    const from = env.TWILIO_DEMO_NUMBER?.trim();
-    if (!from) throw new Error('Missing TWILIO_DEMO_NUMBER');
+    const from = env.TWILIO_PHONE_NUMBER?.trim();
+    if (!from) throw new Error('Missing TWILIO_PHONE_NUMBER');
     const base = baseUrl(env);
     const { sid } = await deps.telephony.placeCall({
       to: patient.phone, from,

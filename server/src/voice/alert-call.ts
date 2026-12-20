@@ -49,8 +49,8 @@ export function createCaregiverCallNotifier(deps: VoiceDeps): AlertNotifier {
         publish();
         if (skip) continue;
         try {
-          const from = env.TWILIO_DEMO_NUMBER?.trim();
-          if (!from) throw new Error('Missing TWILIO_DEMO_NUMBER');
+          const from = env.TWILIO_PHONE_NUMBER?.trim();
+          if (!from) throw new Error('Missing TWILIO_PHONE_NUMBER');
           const { sid } = await telephony.placeTwimlCall({
             to: caregiver.phone, from, twiml: sayTwiml(message, config.voice.alertRepeat),
             statusCallback: `${baseUrl(env)}/twilio/alert/status?notificationId=${notification.id}`,

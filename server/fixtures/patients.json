@@ -4,7 +4,7 @@
       "id": "margaret-chen",
       "name": "Margaret Chen",
       "firstName": "Margaret",
-      "phoneEnv": "DEMO_PATIENT_PHONE_1",
+      "phoneEnv": "DEMO_PATIENT_PHONE",
       "fallbackPhone": "+12025550101",
       "timeZone": "America/Chicago",
       "regimenTags": ["oxaliplatin"],

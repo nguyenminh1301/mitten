@@ -19,8 +19,8 @@ Between infusions, chemotherapy patients are home alone with side effects that c
 ### 1.2 Who it serves
 
 - **Patient:** adult in the United States receiving outpatient chemotherapy, at home between infusions, in winter. Calls are in English from a US Twilio number.
-- **Caregiver:** a family member who receives alerts by automated voice call and uses the dashboard.
-- **Clinic:** represented in the demo by a "triage line", a second Twilio number of the owner that plays a recorded greeting.
+- **Caregiver:** a family member who uses the dashboard. Alert calls to caregivers are recorded on the dashboard; in the demo they are not dialled, because the demo uses one phone number (see 2026-12-20).
+- **Clinic:** represented in the demo by a triage-line message played in the same call; no second number.
 
 All patients, caregivers and clinics are sample data. No real patient data is collected, stored or used.
 
@@ -34,7 +34,7 @@ All patients, caregivers and clinics are sample data. No real patient data is co
 - **Check-in slots:** identity confirmed, temperature, symptoms with 0-10 severity and trend, medication taken, cold exposure and cold-triggered tingling, sick contacts, free note.
 - **Memory:** the agent opens with a follow-up on the previous call ("Yesterday you mentioned nausea, how is it today?").
 - **Rules engine:** pure functions, thresholds from config, three levels (red, yellow, green). Every rule cites its clinical source.
-- **Red flag action:** the agent stops the check-in, says plainly why, transfers the call to the clinic triage line, and places an automated alert call to the caregiver.
+- **Red flag action:** the agent stops the check-in, says plainly why, hands the call to the clinic triage line (in the demo, a message played in the same call), and records a caregiver alert call on the dashboard.
 - **Emergency action:** chest pain or trouble breathing (by rule or emergency keyword): the agent tells the patient in fixed words to hang up and call 911 now, ends the call, and places the caregiver alert call. It does not transfer to the clinic and does not call 911 itself.
 - **Yellow action:** automated alert call to the caregiver and a dashboard alert.
 - **Missed calls:** retry after a configurable delay; a configurable number of misses becomes yellow.
@@ -137,7 +137,7 @@ The database is seeded from fixture files on every boot, so a wiped disk only lo
 | Service | Use | Cost |
 |---------|-----|------|
 | Twilio Voice + ConversationRelay | calls, speech-to-text, text-to-speech, transfer | per minute, owner's upgraded account |
-| Twilio Voice (outbound) | caregiver alert calls | per minute |
+| Twilio Voice (outbound) | "Call now" and scheduled check-ins to the demo patient's phone | per minute; international rates when that phone is outside the US |
 | Twilio Messaging | optional SMS channel, off by default | needs US A2P 10DLC or toll-free verification, not done for the hackathon |
 | Gemini API | default LLM | free tier, rate limited |
 | DeepSeek API | showcase LLM | paid, approval per use |
@@ -173,6 +173,7 @@ The database is seeded from fixture files on every boot, so a wiped disk only lo
 | 2026-12-13 | Caregiver alerts by automated voice call; SMS kept as an optional channel, off by default, documented as needing A2P registration | Unregistered US SMS is blocked; A2P approval is slow and uncertain for a hackathon |
 | 2026-12-14 | Seed data: 5 sample patients (the people on the approved dashboard screens), 7 days of history each plus today | Owner's choice; matches the web design (was 3) |
 | 2026-12-13 | Check-in tools add `record_identity` and `decline_medical_advice` | Wrong-person handling and the no-advice line go through tools the server checks |
+| 2026-12-20 | One Twilio number (`TWILIO_PHONE_NUMBER`) plus the owner's own phone as the demo patient (`DEMO_PATIENT_PHONE`); the clinic triage line is a message in the same call and caregiver alert calls are recorded, not dialled. Replaces the 2026-12-13 rows on the triage number, caregiver voice alerts and Dev Phone | Owner's choice: setup with four numbers was too complex; same pattern as the owner's earlier Twilio project |
 | 2026-12-13 | One OpenAI-compatible adapter for Gemini and DeepSeek | Both expose the same streaming and tool-calling API; one code path to test |
 | 2026-12-13 | The public demo number always plays the disclaimer, and demo-line calls never change the seeded history used for follow-ups | Every caller there is new; the seeded story stays the same for every judge |
 | 2026-12-13 | Scheduler off by default (`SCHEDULER_ENABLED`); real Twilio calls and DeepSeek runs only with the owner's yes per run | Both cost money |
@@ -197,7 +198,7 @@ From the Devpost page, read 2026-12-13. The Rules page lists only dates; there i
 | Criterion | Evidence |
 |-----------|----------|
 | Pain point | Winter-specific dangers (fever in flu season after chemo, cold-triggered neuropathy) with cited sources |
-| Technical execution | Live phone call, tool-driven slot filling, rules engine with tests, real transfer, caregiver alert call, realtime dashboard |
+| Technical execution | Live phone call, tool-driven slot filling, rules engine with tests, clinic handoff, caregiver alert on the dashboard, realtime dashboard |
 | Feasibility and impact | Works on any phone, no app; cost per call shown; clear path to clinic use and what it would need |
 | Category alignment | Safety, comfort and support between treatments, in cold weather |
 
@@ -205,7 +206,7 @@ From the Devpost page, read 2026-12-13. The Rules page lists only dates; there i
 
 1. **Problem (20 s):** one patient story, winter fever risk and cold-triggered tingling, with sources on screen.
 2. **Routine call (60 s):** "Call now" on the dashboard, phone rings, agent follows up on yesterday, fills the check-in, gives a keep-warm reminder; journal updates live.
-3. **Red flag (45 s):** patient reports 101 °F; agent stops, explains, transfers to the triage line; caregiver phone rings with the alert call; alert appears on the dashboard; caregiver marks it handled.
+3. **Red flag (45 s):** patient reports 101 °F; agent stops, explains and hands over to the clinic triage-line message; the alert and the recorded caregiver alert call appear on the dashboard; caregiver marks it handled.
 4. **How it works (35 s):** architecture diagram, rules engine and tests, safety boundaries.
 5. **Try it (20 s):** demo number, dashboard link, what judges can say.
 

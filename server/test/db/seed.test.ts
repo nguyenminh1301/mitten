@@ -37,7 +37,7 @@ describe('seed', () => {
     const plain = seeded();
     expect(getPatient(plain, 'margaret-chen')).toMatchObject({ phone: '+12025550101', callable: false });
     expect(getCaregivers(plain, 'margaret-chen')[0]).toMatchObject({ phone: '+12025550111', callable: false });
-    const withEnv = seeded({ DEMO_PATIENT_PHONE_1: '+15005550006', DEMO_CAREGIVER_PHONE_1: '+15005550007' });
+    const withEnv = seeded({ DEMO_PATIENT_PHONE: '+15005550006', DEMO_CAREGIVER_PHONE_1: '+15005550007' });
     expect(getPatient(withEnv, 'margaret-chen')).toMatchObject({ phone: '+15005550006', callable: true });
     expect(getCaregivers(withEnv, 'margaret-chen')[0]).toMatchObject({ phone: '+15005550007', callable: true });
   });
