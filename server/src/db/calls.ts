@@ -45,6 +45,16 @@ export function getCall(db: DatabaseSync, id: string): CallRecord | null {
   return row ? toCall(row) : null;
 }
 
+/** Calls not yet finished (queued, ringing or in progress). */
+export function listActiveCalls(db: DatabaseSync, patientId: string): CallRecord[] {
+  return db.prepare("SELECT * FROM calls WHERE patient_id = ? AND status IN ('queued', 'ringing', 'in_progress') ORDER BY started_at").all(patientId).map(toCall);
+}
+
+export function lastCallStartedAt(db: DatabaseSync, patientId: string, trigger: CallTrigger): string | null {
+  const row = db.prepare('SELECT MAX(started_at) AS at FROM calls WHERE patient_id = ? AND trigger = ?').get(patientId, trigger);
+  return row ? strOrNull(row, 'at') : null;
+}
+
 export function setCallTwilioSid(db: DatabaseSync, id: string, sid: string): void {
   db.prepare('UPDATE calls SET twilio_call_sid = ? WHERE id = ?').run(sid, id);
 }
