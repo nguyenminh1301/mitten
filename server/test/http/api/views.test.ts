@@ -36,6 +36,26 @@ describe('read models', () => {
     expect(rows['ana-silva']).toMatchObject({ state: 'done', level: 'okay' });
     expect(rows['ruth-alvarez']).toMatchObject({ state: 'none', level: 'nodata' });
   });
+  test('today rows are in call-time order, with a planned time for people not called yet', () => {
+    const { db, config } = seeded();
+    const rows = buildOverview(db, config, NOW).today;
+    expect(rows.map((r) => r.time)).toEqual([...rows.map((r) => r.time)].sort());
+    const ruth = rows.find((r) => r.patient.id === 'ruth-alvarez');
+    expect(ruth?.time.slice(0, 10)).toBe('2030-01-15');
+  });
+  test('open alerts list urgent first', () => {
+    const { db } = seeded();
+    expect(buildAlerts(db, 'open').map((a) => a.level)).toEqual(['urgent', 'watch']);
+  });
+  test('stored answers come after the patient line that gave them', () => {
+    const { db, config } = seeded();
+    const call = buildJournal(db, config, 'walter-brooks', NOW)?.entries[0];
+    const lines = buildCallDetail(db, config, call?.callId ?? '', NOW)?.transcript ?? [];
+    const answer = lines.findIndex((l) => l.speaker === 'patient' && l.text.includes('100.8'));
+    const note = lines.findIndex((l) => l.text.startsWith('Temperature noted'));
+    expect(answer).toBeGreaterThanOrEqual(0);
+    expect(note).toBeGreaterThan(answer);
+  });
   test('up next is Joe with the mouth sores follow-up', () => {
     const { db, config } = seeded();
     const o = buildOverview(db, config, NOW);

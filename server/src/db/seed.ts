@@ -48,6 +48,9 @@ export class FixtureError extends Error {
 const FIVE_MINUTES_MS = 5 * 60_000;
 const TWO_HOURS_MS = 2 * 60 * 60_000;
 const TURN_GAP_MS = 15_000;
+const OBSERVATION_DELAY_MS = 1_000;
+/** Which patient line (0-based) of a seeded call answers each slot; later slots follow the last line. */
+const SLOT_ANSWER_TURN: Partial<Record<string, number>> = { identity: 0, temperature: 1, symptom: 2, medication: 3 };
 
 function need(condition: boolean, where: string, problem: string): void {
   if (!condition) throw new FixtureError(where, problem);
@@ -112,7 +115,13 @@ function seedPatient(db: DatabaseSync, p: PatientFixture, rules: ReturnType<type
     const where = `${p.id}.history[daysAgo ${h.daysAgo}${h.time ? ` ${h.time}` : ''}]`;
     const startedAt = start.toISOString();
     const call = createCall(db, { patientId: p.id, direction: 'outbound', trigger: h.trigger ?? 'scheduled', startedAt });
-    h.observations.forEach((record, k) => saveObservation(db, call.id, record, new Date(start.getTime() + (k + 1) * TURN_GAP_MS).toISOString()));
+    // Each answer is stored just after the patient line that gave it, so the transcript reads question, answer, stored note.
+    const answerTimes = h.turns.flatMap((t, k) => (t.speaker === 'patient' ? [start.getTime() + k * TURN_GAP_MS] : []));
+    h.observations.forEach((record, k) => {
+      const turn = Math.min(SLOT_ANSWER_TURN[record.slot] ?? answerTimes.length - 1, answerTimes.length - 1);
+      const at = (answerTimes[turn] ?? start.getTime() + (k + 1) * TURN_GAP_MS) + OBSERVATION_DELAY_MS + k;
+      saveObservation(db, call.id, record, new Date(at).toISOString());
+    });
     h.turns.forEach((turn, k) => appendTurn(db, call.id, turn.speaker, turn.text, new Date(start.getTime() + k * TURN_GAP_MS).toISOString()));
     const endedAt = new Date(start.getTime() + Math.max(h.turns.length, 1) * TURN_GAP_MS).toISOString();
 

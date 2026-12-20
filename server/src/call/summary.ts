@@ -43,11 +43,12 @@ export function summarizeCall(o: CheckInObservations, _patient: Patient): { summ
   }
   const cold = o.coldExposure;
   if (cold) {
-    const parts = [cold.tingling ? 'Cold tingling' : 'No cold tingling'];
+    // A tingling score already reported as a symptom is not repeated, so the summary never says both "tingling 4/10" and "no cold tingling".
+    const parts = present.some((s) => s.name === 'cold_tingling') ? [] : [cold.tingling ? 'cold tingling' : 'no cold tingling'];
     if (cold.limitsDailyActivities) parts.push('limits daily activities');
     if (cold.minutesOutdoors !== null) parts.push(`${cold.minutesOutdoors} min outdoors`);
     if (cold.homeWarmEnough === false) parts.push('home not warm enough');
-    lines.push(`${parts.join(', ')}.`);
+    if (parts.length > 0) lines.push(`${capital(parts.join(', '))}.`);
     if (cold.tingling) openItems.push(cold.limitsDailyActivities ? 'cold tingling that limits daily activities' : 'cold tingling');
   }
   if (o.sickContacts) {

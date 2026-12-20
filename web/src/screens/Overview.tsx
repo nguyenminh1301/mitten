@@ -6,7 +6,7 @@ import { Link } from '../router.js';
 import { AppShell } from '../shell/AppShell.js';
 import { HERO_ART } from '../ui/art.js';
 import { Blob, Chips, Face, Icon, LinkButton, PageHead, Panel, Pill, topicIcon } from '../ui/kit.js';
-import { Load, NotifyPill, UiLevelBadge } from './common.js';
+import { Load, NotifyPill, UiLevelBadge, whatMittenDid } from './common.js';
 
 const ALL = ['calls', 'turns', 'observations', 'alerts', 'notifications', 'care_plans'] as const;
 
@@ -59,7 +59,7 @@ export function OverviewBody({ o, now, elapsed }: { o: OverviewView; now: Date; 
                       <Blob level={a.level} />
                       <div>
                         <p className="mt-need-title">{a.patient.name} · {a.title}</p>
-                        <p className="mt-need-meta">{formatTime(a.createdAt, a.patient.timeZone)} · {a.isEmergency ? 'Told to call 911' : a.level === 'urgent' ? 'Sent to the clinic line' : 'Shared keep-warm tips'}</p>
+                        <p className="mt-need-meta">{formatTime(a.createdAt, a.patient.timeZone)} · {whatMittenDid(a)}</p>
                       </div>
                       <div className="mt-need-side">
                         {notify && <NotifyPill n={notify} timeZone={a.patient.timeZone} />}
@@ -83,7 +83,7 @@ export function OverviewBody({ o, now, elapsed }: { o: OverviewView; now: Date; 
                     <tr key={r.patient.id}>
                       <td><Link className="mt-who" to={href}><Face name={r.patient.name} size={36} /><span><b>{r.patient.name}</b><small>Chemo day {r.cycleDay}</small></span></Link></td>
                       <td className="mt-tnum">{formatTime(r.time, r.patient.timeZone)}</td>
-                      <td><RowResult state={r.state} level={r.level} /></td>
+                      <td><RowResult state={r.state} level={r.level} time={r.time} now={now} /></td>
                       <td><Link className="mt-link" to={href}>Open<Icon name="right" size={16} stroke={2.4} /></Link></td>
                     </tr>
                   );
@@ -96,7 +96,7 @@ export function OverviewBody({ o, now, elapsed }: { o: OverviewView; now: Date; 
                 return (
                   <li key={r.patient.id}><Link className="mt-line" to={href}><Face name={r.patient.name} size={40} />
                     <span className="mt-row-text"><b>{r.patient.name}</b><small>{formatTime(r.time, r.patient.timeZone)}</small></span>
-                    <RowResult state={r.state} level={r.level} /><Icon name="right" size={18} stroke={2.2} className="ic-go" /></Link></li>
+                    <RowResult state={r.state} level={r.level} time={r.time} now={now} /><Icon name="right" size={18} stroke={2.2} className="ic-go" /></Link></li>
                 );
               })}
             </ul>
@@ -123,7 +123,7 @@ export function OverviewBody({ o, now, elapsed }: { o: OverviewView; now: Date; 
               <ul className="mt-rows">
                 {o.familyCalls.map((n) => (
                   <li key={n.id} className="mt-line"><Face name={n.caregiverName} size={36} />
-                    <span className="mt-row-text"><b>{n.caregiverName}</b><small>{n.relationship}</small></span><NotifyPill n={n} timeZone={n.timeZone} /></li>
+                    <span className="mt-row-text"><b>{n.caregiverName}</b><small>{n.relationship}</small></span><NotifyPill n={n} timeZone={n.timeZone} short /></li>
                 ))}
               </ul>
             )}
@@ -134,11 +134,11 @@ export function OverviewBody({ o, now, elapsed }: { o: OverviewView; now: Date; 
   );
 }
 
-function RowResult({ state, level }: { state: string; level: OverviewView['today'][number]['level'] }) {
+function RowResult({ state, level, time, now }: { state: string; level: OverviewView['today'][number]['level']; time: string; now: Date }) {
   if (state === 'live') return <Pill state="live">Live</Pill>;
   if (state === 'ringing') return <Pill state="ringing">Ringing</Pill>;
   if (state === 'up_next') return <Pill state="next">Up next</Pill>;
-  if (state === 'none') return <Pill state="next">Later</Pill>;
+  if (state === 'none') return <Pill state="next">{Date.parse(time) > now.getTime() ? 'Later' : 'Not called yet'}</Pill>;
   return <UiLevelBadge level={level} />;
 }
 
