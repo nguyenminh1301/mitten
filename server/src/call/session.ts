@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { Clock } from '../clock.js';
+import type { EventSink } from '../events.js';
 import type { AppConfig } from '../config/config.js';
 import { createAlert, type Alert } from '../db/alerts.js';
 import {
@@ -30,9 +31,8 @@ export interface SessionOutput {
   endSession(handoff: Handoff): void;
 }
 export interface AlertNotifier { notify(alert: Alert): Promise<void> }
-export interface SessionEvents { publish(e: { topic: 'calls' | 'turns' | 'observations' | 'alerts'; patientId: string; callId?: string; alertId?: string }): void }
 export interface SessionDeps {
-  db: DatabaseSync; config: AppConfig; llm: LlmAdapter; output: SessionOutput; notifier: AlertNotifier; clock: Clock; events?: SessionEvents;
+  db: DatabaseSync; config: AppConfig; llm: LlmAdapter; output: SessionOutput; notifier: AlertNotifier; clock: Clock; events?: EventSink;
 }
 
 /** History depth the rules engine sees. */
