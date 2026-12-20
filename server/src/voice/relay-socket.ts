@@ -15,13 +15,24 @@ const MINUTE_MS = 60_000;
 type Delay = (ms: number) => Promise<void>;
 const realDelay: Delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Sends session speech to ConversationRelay; ends the session only after the last line had time to be spoken. */
-export function createRelayOutput(ws: WebSocket, config: AppConfig, _clock: Clock, delay: Delay = realDelay): SessionOutput {
+export interface RelayOutput extends SessionOutput {
+  /** The patient finished speaking, so everything Mitten said before has been heard. */
+  heard(): void;
+}
+
+/**
+ * Sends session speech to ConversationRelay; ends the session only after the closing lines had time to be spoken.
+ * Only words sent since the patient last spoke count, because earlier lines finished before the patient answered.
+ */
+export function createRelayOutput(ws: WebSocket, config: AppConfig, _clock: Clock, delay: Delay = realDelay): RelayOutput {
   let wordsSinceEnd = 0;
   const send = (message: Record<string, unknown>) => {
     if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(message));
   };
   return {
+    heard() {
+      wordsSinceEnd = 0;
+    },
     sendText(text, last, options) {
       wordsSinceEnd += text.split(/\s+/).filter(Boolean).length;
       send({ type: 'text', token: text, last, ...(options?.interruptible !== undefined && { interruptible: options.interruptible }) });
@@ -56,6 +67,7 @@ export function attachRelaySocket(server: http.Server, deps: VoiceDeps, options:
 
   wss.on('connection', (ws: WebSocket) => {
     let session: CallSession | null = null;
+    let output: RelayOutput | null = null;
     let callId: string | null = null;
     const reject = (reason: string) => ws.close(POLICY_VIOLATION, reason);
     const setupTimer = setTimeout(() => reject('setup_timeout'), SETUP_TIMEOUT_MS);
@@ -80,16 +92,20 @@ export function attachRelaySocket(server: http.Server, deps: VoiceDeps, options:
         active.add(id);
         callId = id;
         if (!call.twilioCallSid && message.callSid) setCallTwilioSid(deps.db, id, message.callSid);
+        output = createRelayOutput(ws, deps.config, deps.clock, options.delay);
         session = new CallSession(id, {
           db: deps.db, config: deps.config, clock: deps.clock, llm: deps.llmFactory(),
-          output: createRelayOutput(ws, deps.config, deps.clock, options.delay),
+          output,
           notifier: createCaregiverCallNotifier(deps),
           ...(deps.events && { events: deps.events }),
         });
         session.start();
         return;
       }
-      if (message.type === 'prompt' && message.last && message.voicePrompt) void session.handleUtterance(message.voicePrompt);
+      if (message.type === 'prompt' && message.last && message.voicePrompt) {
+        output?.heard();
+        void session.handleUtterance(message.voicePrompt);
+      }
       else if (message.type === 'interrupt') session.handleInterrupt(message.utteranceUntilInterrupt ?? '');
       else if (message.type === 'error') console.error('conversation relay error', callId, message.description);
     });
