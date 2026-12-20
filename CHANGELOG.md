@@ -17,3 +17,4 @@ All notable changes to this project are recorded here.
 - Phone calls over Twilio ConversationRelay: inbound demo line, outbound check-ins and Call now for seeded numbers only, transfer to the triage line on a red flag, hang-up after the 911 line, and caregiver alert calls with a cooldown.
 - Scheduler for daily check-in calls at each patient's local time, with a retry after the care plan's delay and one yellow alert after the patient's number of missed calls in a row; off unless `SCHEDULER_ENABLED=true`.
 - Dashboard API: read models for every screen, alert handling, schedule editing, a live Server-Sent Events stream and static serving of the built dashboard.
+- Dashboard shell and live overview: sidebar and phone tab bar, the Mitten design system, and an overview that updates from the live stream.
