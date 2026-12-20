@@ -19,3 +19,4 @@ All notable changes to this project are recorded here.
 - Dashboard API: read models for every screen, alert handling, schedule editing, a live Server-Sent Events stream and static serving of the built dashboard.
 - Dashboard shell and live overview: sidebar and phone tab bar, the Mitten design system, and an overview that updates from the live stream.
 - Dashboard screens: live call, alerts with Done, patients, journal, trends, call schedule editing, call detail, Call now and the public Try it page.
+- LLM benchmark: 20 scripted check-in probes, a runner that records time to first token and correct tool calls per provider, and the rule that picks the showcase provider (`npm run bench -w server`).
