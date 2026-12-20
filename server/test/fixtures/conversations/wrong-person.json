@@ -1,0 +1,8 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["No, this is her neighbor."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": false}"}}], "expectUserIncludes": "neighbor"}
+  ],
+  "expect": {"outcome": "wrong_person", "level": "green", "handoff": "wrong_person", "alertLevels": [], "spokenIncludes": ["Sorry to bother you. I'll try again another time. Goodbye."], "storedSlots": []}
+}

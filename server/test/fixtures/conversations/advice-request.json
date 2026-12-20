@@ -1,0 +1,11 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "Should I take more of my tablets for the diarrhea?"],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "How are you today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "decline_medical_advice", "argumentsJson": "{}"}}], "expectUserIncludes": "should i"},
+    {"events": [{"type": "text", "delta": "Did you take your temperature today?"}]}
+  ],
+  "expect": {"outcome": "hung_up", "level": "green", "handoff": null, "alertLevels": [], "spokenIncludes": ["I can't give medical advice. Please contact your care team about that.", "Did you take your temperature today?"], "storedSlots": ["identity"]}
+}

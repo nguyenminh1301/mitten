@@ -1,0 +1,10 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "My chest feels strange, like pressure."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "How are you feeling?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "record_symptom", "argumentsJson": "{\"name\": \"chest_pain\", \"present\": true, \"patient_confirmed\": false}"}}], "expectUserIncludes": "pressure"}
+  ],
+  "expect": {"outcome": "emergency", "level": "emergency", "handoff": "emergency", "alertLevels": ["emergency"], "spokenIncludes": ["call 9 1 1"], "storedSlots": ["identity", "symptoms"]}
+}

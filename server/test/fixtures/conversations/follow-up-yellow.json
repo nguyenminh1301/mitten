@@ -1,0 +1,23 @@
+{
+  "patientId": "margaret-chen",
+  "utterances": ["Yes, it is me.", "98.4 this morning.", "Yes.", "The tingling is about an 8 now.", "Yes, 8.", "It is worse.", "Yes, it stops me opening the fridge. I was out ten minutes.", "I took them.", "No one."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Thanks, Margaret. Last time you had tingling in the cold that got in the way. How is it today? And what is your temperature?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c984.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.4, \"patient_confirmed\": false}"}}], "expectUserIncludes": "98.4"},
+    {"events": [{"type": "tool_call", "call": {"id": "c984.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.4, \"patient_confirmed\": true}"}}], "expectUserIncludes": "yes"},
+    {"events": [{"type": "text", "delta": "How would you rate the tingling from 0 to 10?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "record_symptom", "argumentsJson": "{\"name\": \"cold_tingling\", \"present\": true, \"severity\": 8, \"patient_confirmed\": false}"}}], "expectUserIncludes": "8"},
+    {"events": [{"type": "tool_call", "call": {"id": "c3", "name": "record_symptom", "argumentsJson": "{\"name\": \"cold_tingling\", \"present\": true, \"severity\": 8, \"patient_confirmed\": true}"}}], "expectUserIncludes": "yes"},
+    {"events": [{"type": "text", "delta": "Is it better, the same or worse than yesterday?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c4", "name": "record_symptom", "argumentsJson": "{\"name\": \"cold_tingling\", \"present\": true, \"severity\": 8, \"trend\": \"worse\", \"patient_confirmed\": true}"}}], "expectUserIncludes": "worse"},
+    {"events": [{"type": "text", "delta": "Does it get in the way of things at home, and did you go outside?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c5", "name": "record_cold_exposure", "argumentsJson": "{\"tingling\": true, \"limits_daily_activities\": true, \"minutes_outdoors\": 10, \"home_warm_enough\": true}"}}], "expectUserIncludes": "fridge"},
+    {"events": [{"type": "text", "delta": "Did you take your ondansetron?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c6", "name": "record_medication", "argumentsJson": "{\"taken\": true}"}}], "expectUserIncludes": "took"},
+    {"events": [{"type": "text", "delta": "Anyone sick around you?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c7", "name": "record_sick_contacts", "argumentsJson": "{\"present\": false}"}}], "expectUserIncludes": "no one"},
+    {"events": [{"type": "tool_call", "call": {"id": "c99", "name": "finish_call", "argumentsJson": "{}"}}]}
+  ],
+  "expect": {"outcome": "completed", "level": "yellow", "handoff": "completed", "alertLevels": ["yellow"], "spokenIncludes": ["you rated your tingling in the cold 8 out of 10", "room-temperature or warm drinks"], "storedSlots": ["identity", "temperature", "symptoms", "medication", "cold_exposure", "sick_contacts"]}
+}
