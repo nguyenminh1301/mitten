@@ -69,7 +69,7 @@ Twilio number ─(voice)─> ConversationRelay ─(WebSocket, text)─> Call ser
                                                                  ├─ LLM adapter: gemini | deepseek | mock
                                                                  ├─ Tools: record_* → validate → store → rules
                                                                  ├─ Rules engine: config thresholds → red / yellow / green
-                                                                 ├─ Actions: transfer to triage line, caregiver alert call
+                                                                 ├─ Actions: clinic triage message or 911 line, caregiver alert
                                                                  ├─ Scheduler: daily calls, retries on no-answer
                                                                  └─ HTTP: REST API + SSE for the dashboard, static dashboard build
 SQLite: sample patients, care plans, calls, turns, observations, alerts, notification log, config
@@ -88,7 +88,7 @@ Greeting + confirm right person (+ first-call disclaimer)
 → Sick contacts at home
 → Keep-warm reminder chosen from the answers
 → Read-back summary, goodbye
-(At any step: red rule or emergency keyword → stop, explain, transfer, caregiver alert call)
+(At any step: red rule → stop, explain, clinic triage message; emergency → fixed 911 line; both end the call and raise a caregiver alert. Saying goodbye ends the call.)
 ```
 
 ### 3.2 Conversation control (hybrid)
@@ -136,12 +136,12 @@ The database is seeded from fixture files on every boot, so a wiped disk only lo
 
 | Service | Use | Cost |
 |---------|-----|------|
-| Twilio Voice + ConversationRelay | calls, speech-to-text, text-to-speech, transfer | per minute, owner's upgraded account |
+| Twilio Voice + ConversationRelay | calls, speech-to-text, text-to-speech | per minute, owner's upgraded account |
 | Twilio Voice (outbound) | "Call now" and scheduled check-ins to the demo patient's phone | per minute; international rates when that phone is outside the US |
 | Twilio Messaging | optional SMS channel, off by default | needs US A2P 10DLC or toll-free verification, not done for the hackathon |
 | Gemini API | default LLM | free tier, rate limited |
 | DeepSeek API | showcase LLM | paid, approval per use |
-| Render | hosting | free tier; owner's credit for the judging window only |
+| Render | hosting | Starter instance on the owner's credit |
 
 ## 4. Decisions
 
