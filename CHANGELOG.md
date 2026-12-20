@@ -35,6 +35,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- Calls: Mitten ends the call right after its closing line. It used to wait for every word said during the whole call, so a long call stayed open for over a minute after the goodbye.
 - Calls: when the patient says goodbye or asks to hang up or end the call, Mitten says one fixed closing line and ends the call, instead of asking the model again; the model is also told it cannot call anyone, so it no longer offers to call for help.
 - Dashboard: the live call page shows "No call right now" when no call is running, instead of a blank page.
 - Dashboard: the try page, alert legend and live call screen say that Mitten alerts family and plays the clinic line message, matching what the one-number demo does.
