@@ -9,7 +9,7 @@ import { LlmError, type LlmEvent, type LlmTurnRequest, type ToolCall } from '../
 import { fakeFetch, ok, sse, status } from './fake-fetch.js';
 
 const config = parseAppConfig(JSON.parse(readFileSync(join(import.meta.dirname, '../../fixtures/config.json'), 'utf8')));
-const profile = (patch: Partial<LlmProfileConfig> = {}): LlmProfileConfig => ({ ...config.llm.showcase, retryBackoffMs: 1, ...patch });
+const profile = (patch: Partial<LlmProfileConfig> = {}): LlmProfileConfig => ({ ...config.llm.dev, retryBackoffMs: 1, ...patch });
 const request: LlmTurnRequest = { messages: [{ role: 'system', content: 's' }, { role: 'user', content: 'It is 100.8' }], tools: CHECK_IN_TOOLS };
 
 async function collect(it: AsyncIterable<LlmEvent>): Promise<LlmEvent[]> {
@@ -26,7 +26,7 @@ describe('openai-compatible adapter', () => {
     expect(events.at(-1)?.type).toBe('done');
   });
   test('joins tool-call argument fragments by index', async () => {
-    const calls = toolCalls(await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('deepseek-tool-call.txt'))])).streamTurn(request)));
+    const calls = toolCalls(await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('tool-call-with-usage.txt'))])).streamTurn(request)));
     expect(calls).toHaveLength(1);
     expect(calls[0]?.id).toBe('call_ds_1');
     expect(JSON.parse(calls[0]?.argumentsJson ?? '')).toEqual({ measured: true, value_f: 100.8, patient_confirmed: false });
@@ -46,15 +46,15 @@ describe('openai-compatible adapter', () => {
   });
   test('sends tools, model and extra body', async () => {
     const fetchImpl = fakeFetch([ok(sse('text-only.txt'))]);
-    await collect(createOpenAiCompatibleAdapter(profile(), 'secret', fetchImpl).streamTurn(request));
+    await collect(createOpenAiCompatibleAdapter(profile({ extraBody: { thinking: { type: 'disabled' } } }), 'secret', fetchImpl).streamTurn(request));
     const sent = fetchImpl.calls[0];
-    expect(sent?.url).toBe('https://api.deepseek.com/chat/completions');
+    expect(sent?.url).toBe(`${config.llm.dev.baseUrl}/chat/completions`);
     expect(sent?.headers.Authorization).toBe('Bearer secret');
-    expect(sent?.body).toMatchObject({ model: config.llm.showcase.model, tool_choice: 'auto', stream: true, thinking: { type: 'disabled' } });
+    expect(sent?.body).toMatchObject({ model: config.llm.dev.model, tool_choice: 'auto', stream: true, thinking: { type: 'disabled' } });
     expect((sent?.body.tools as unknown[]).length).toBe(CHECK_IN_TOOLS.length);
   });
   test('reports first-token time and usage', async () => {
-    const events = await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('deepseek-tool-call.txt'))])).streamTurn(request));
+    const events = await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('tool-call-with-usage.txt'))])).streamTurn(request));
     const done = events.at(-1);
     expect(done).toMatchObject({ type: 'done', usage: { promptTokens: 812, completionTokens: 31 } });
     expect(done?.type === 'done' && typeof done.firstTokenMs).toBe('number');
@@ -81,7 +81,7 @@ describe('openai-compatible adapter', () => {
       .rejects.toMatchObject({ name: 'LlmError', status: null });
   });
   test('a data line split across network chunks is parsed', async () => {
-    const events = await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('deepseek-tool-call.txt'))])).streamTurn(request));
+    const events = await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('tool-call-with-usage.txt'))])).streamTurn(request));
     expect(toolCalls(events)).toHaveLength(1);
   });
 });
@@ -95,6 +95,6 @@ describe('profile selection', () => {
     expect(fetchImpl.calls[0]?.headers.Authorization).toBe('Bearer g-key');
   });
   test('missing key names the variable and not a value', () =>
-    expect(() => createLlmAdapter('showcase', config, { GEMINI_API_KEY: 'g-key' })).toThrow('Missing DEEPSEEK_API_KEY for LLM profile showcase'));
-  test('unknown profile is rejected', () => expect(() => createLlmAdapter('prod' as 'dev', config, {})).toThrow(/dev, showcase, mock/));
+    expect(() => createLlmAdapter('dev', config, { GEMINI_API_KEY: ' ' })).toThrow('Missing GEMINI_API_KEY for LLM profile dev'));
+  test('unknown profile is rejected', () => expect(() => createLlmAdapter('prod' as 'dev', config, {})).toThrow(/dev, mock/));
 });

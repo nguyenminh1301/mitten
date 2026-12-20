@@ -56,7 +56,7 @@ Sample data only. Use made-up details. Mitten never replaces 911.
 Phone ── Twilio Voice + ConversationRelay ── WebSocket (text) ── Mitten server (Node.js, TypeScript)
                                                                   ├─ Emergency keyword check
                                                                   ├─ Call session: check-in topics, tools
-                                                                  ├─ Language model: Gemini or DeepSeek
+                                                                  ├─ Language model: Gemini (free tier)
                                                                   ├─ Rules engine: urgent / watch / okay
                                                                   ├─ Scheduler: daily calls and retries
                                                                   └─ REST API + live events for the dashboard
@@ -87,8 +87,8 @@ Configuration comes from environment variables. `.env.example` lists every name.
 
 | Variable | What it does |
 |----------|--------------|
-| `LLM_PROFILE` | `mock` (no key), `dev` (Gemini) or `showcase` (DeepSeek) |
-| `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | Read only by the profile that needs it |
+| `LLM_PROFILE` | `mock` (no key) or `dev` (Gemini) |
+| `GEMINI_API_KEY` | Read only by the `dev` profile |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio REST calls and webhook signature checks |
 | `TWILIO_PHONE_NUMBER` | The demo line and caller ID |
 | `DEMO_PATIENT_PHONE` | Your phone, used as Margaret Chen for Call now |

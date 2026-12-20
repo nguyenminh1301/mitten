@@ -2,7 +2,7 @@
 
 Limit: 3:00. Each beat is planned 5 seconds shorter than its slot in the design, which leaves 25 seconds of slack.
 
-Cast: an English-speaking friend plays Margaret Chen, 58, day 4 of her first oxaliplatin cycle. Margaret's phone is the owner's phone (`DEMO_PATIENT_PHONE`); the screen recording shows that phone next to the deployed dashboard. The LLM profile is the one chosen from the benchmark.
+Cast: an English-speaking friend plays Margaret Chen, 58, day 4 of her first oxaliplatin cycle. Margaret's phone is the owner's phone (`DEMO_PATIENT_PHONE`); the screen recording shows that phone next to the deployed dashboard. The LLM is Gemini (`LLM_PROFILE=dev`).
 
 Mitten's own words are whatever it says live. The fixed lines are known in advance from `server/src/call/scripts.ts`.
 

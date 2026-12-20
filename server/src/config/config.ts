@@ -1,7 +1,7 @@
 import type { RulesConfig } from '../rules/types.js';
 
 export interface LlmProfileConfig {
-  provider: 'gemini' | 'deepseek'; baseUrl: string; model: string; apiKeyEnv: string;
+  provider: 'gemini'; baseUrl: string; model: string; apiKeyEnv: string;
   temperature: number; maxTokens: number; timeoutMs: number; retryBackoffMs: number; extraBody: Record<string, unknown>;
 }
 
@@ -14,12 +14,11 @@ export interface AppConfig {
     caregiverAlertCooldownMinutes: number; manualCallCooldownSeconds: number; speechWordsPerMinute: number; endPaddingMs: number;
   };
   scheduler: { tickSeconds: number; ringTimeoutSeconds: number; catchUpMinutes: number };
-  llm: { dev: LlmProfileConfig; showcase: LlmProfileConfig };
+  llm: { dev: LlmProfileConfig };
   dashboard: {
     viewerName: string; clinicName: string; journalDays: number; trendDays: number; retryDelayOptionsMinutes: number[];
     missedCallOptions: number[]; maxMedications: number; sseHeartbeatSeconds: number;
   };
-  benchmark: { repetitions: number; requestGapMs: number; maxExtraFirstTokenMs: number; minToolCallRate: number };
 }
 
 export class ConfigError extends Error {
@@ -50,12 +49,11 @@ const SPEC: Spec = {
     caregiverAlertCooldownMinutes: 'nonNegative', manualCallCooldownSeconds: 'nonNegative', speechWordsPerMinute: 'positive', endPaddingMs: 'nonNegative',
   },
   scheduler: { tickSeconds: 'positive', ringTimeoutSeconds: 'positive', catchUpMinutes: 'nonNegative' },
-  llm: { dev: PROFILE, showcase: PROFILE },
+  llm: { dev: PROFILE },
   dashboard: {
     viewerName: 'string', clinicName: 'string', journalDays: 'positive', trendDays: 'positive', retryDelayOptionsMinutes: 'positiveList',
     missedCallOptions: 'positiveList', maxMedications: 'positive', sseHeartbeatSeconds: 'positive',
   },
-  benchmark: { repetitions: 'positive', requestGapMs: 'nonNegative', maxExtraFirstTokenMs: 'nonNegative', minToolCallRate: 'nonNegative' },
 };
 
 function isNumber(v: unknown): v is number {
@@ -89,7 +87,7 @@ function check(value: unknown, spec: Spec, path: string): void {
       }
       return;
     case 'record': if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new ConfigError(path, 'expected an object'); return;
-    case 'provider': if (value !== 'gemini' && value !== 'deepseek') throw new ConfigError(path, 'expected "gemini" or "deepseek"'); return;
+    case 'provider': if (value !== 'gemini') throw new ConfigError(path, 'expected "gemini"'); return;
     case 'range':
       if (!Array.isArray(value) || value.length !== 2 || !isNumber(value[0]) || !isNumber(value[1]) || value[0] >= value[1]) {
         throw new ConfigError(path, 'expected [low, high] with low below high');

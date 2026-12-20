@@ -4,8 +4,8 @@ import { createMockAdapter, type MockTurn } from './mock.js';
 import { createOpenAiCompatibleAdapter } from './openai-compatible.js';
 import type { LlmAdapter } from './types.js';
 
-export type LlmProfileName = 'dev' | 'showcase' | 'mock';
-export const LLM_PROFILES: readonly LlmProfileName[] = ['dev', 'showcase', 'mock'];
+export type LlmProfileName = 'dev' | 'mock';
+export const LLM_PROFILES: readonly LlmProfileName[] = ['dev', 'mock'];
 
 export function loadMockConversation(): MockTurn[] {
   return JSON.parse(readFileSync(new URL('../../fixtures/mock-conversation.json', import.meta.url), 'utf8')) as MockTurn[];
@@ -19,7 +19,7 @@ export function createLlmAdapter(
   options: { fetchImpl?: typeof fetch; mockTurns?: MockTurn[] } = {},
 ): LlmAdapter {
   if (profile === 'mock') return createMockAdapter(options.mockTurns ?? loadMockConversation());
-  if (profile !== 'dev' && profile !== 'showcase') {
+  if (profile !== 'dev') {
     throw new Error(`Unknown LLM profile "${String(profile)}"; use one of ${LLM_PROFILES.join(', ')}`);
   }
   const settings = config.llm[profile];

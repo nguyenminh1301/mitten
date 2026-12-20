@@ -27,7 +27,7 @@ function toWireMessage(m: ChatMessage): Record<string, unknown> {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** One streaming adapter for providers with an OpenAI-compatible Chat Completions endpoint (Gemini, DeepSeek). */
+/** One streaming adapter for providers with an OpenAI-compatible Chat Completions endpoint (Gemini). */
 export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey: string, fetchImpl: typeof fetch = fetch): LlmAdapter {
   const name = `${profile.provider}:${profile.model}`;
   const url = `${profile.baseUrl.replace(/\/+$/, '')}/chat/completions`;

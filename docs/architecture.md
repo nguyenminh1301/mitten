@@ -11,7 +11,7 @@ flowchart LR
     http
     relay --> guard[Emergency keyword check]
     guard --> session[Call session]
-    session <-->|streaming, tools| llm[Language model adapter: Gemini, DeepSeek or mock]
+    session <-->|streaming, tools| llm[Language model adapter: Gemini or mock]
     session --> rules[Rules engine]
     rules --> actions[Clinic message, 911 line, caregiver alert]
     scheduler[Scheduler] --> twilio
@@ -58,15 +58,12 @@ The rules are pure functions, `(observations, history, config) → { level, rule
 
 ## Language models
 
-One OpenAI-compatible adapter serves both providers; the profile picks the base URL, model and key name.
+Mitten uses Gemini on its free tier for every call, through an OpenAI-compatible adapter; the profile in `config.json` sets the base URL, model and key name.
 
 | Profile | Provider | Use |
 |---------|----------|-----|
 | `mock` | Scripted replies | Tests and running without keys |
-| `dev` | Gemini | Development and test calls |
-| `showcase` | DeepSeek | Video recording and the judging window, if the benchmark allows it |
-
-`npm run bench -w server -- --profile dev` runs the same scripted conversations through a provider and reports time to first token and the share of correct tool calls.
+| `dev` | Gemini | Every real call |
 
 ## Data
 

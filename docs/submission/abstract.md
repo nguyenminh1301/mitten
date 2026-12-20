@@ -6,4 +6,4 @@ Safety decisions never rest on the language model. The model only talks and reco
 
 A caregiver dashboard shows each patient's journal, trends, alerts, transcripts and call schedule. Judges can call a demo number and talk to Mitten as a sample patient.
 
-Mitten is built with Twilio ConversationRelay, Node.js and TypeScript, Gemini and DeepSeek, SQLite and React. It runs on sample data only and is not HIPAA compliant. A clinic would need clinical review of the thresholds, secure data handling and integration with its own triage workflow.
+Mitten is built with Twilio ConversationRelay, Node.js and TypeScript, Gemini, SQLite and React. It runs on sample data only and is not HIPAA compliant. A clinic would need clinical review of the thresholds, secure data handling and integration with its own triage workflow.
