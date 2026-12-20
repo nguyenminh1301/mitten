@@ -88,9 +88,9 @@ describe('seed', () => {
     }
   });
 
-  test('latest call carries the fixture open items', () => {
+  test('latest call carries open items for the next follow-up', () => {
     const db = seeded();
-    expect(getLastCompletedCall(db, 'joe-okafor')?.openItems).toEqual(['mouth sores']);
+    expect(getLastCompletedCall(db, 'joe-okafor')?.openItems).toEqual(['mouth sores 1 out of 10']);
     expect(getLastCompletedCall(db, 'margaret-chen')?.openItems).toEqual(['cold tingling that limits daily activities']);
   });
 
