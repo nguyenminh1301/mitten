@@ -13,7 +13,7 @@
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build -w web && npm run build -w server"
   },
   "devDependencies": {
     "eslint": "^10.17.0",
