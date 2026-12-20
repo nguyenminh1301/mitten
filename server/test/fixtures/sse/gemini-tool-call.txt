@@ -1,0 +1,3 @@
+data: {"choices":[{"delta":{"role":"assistant","tool_calls":[{"function":{"arguments":"{\"measured\":true,\"value_f\":99.1,\"patient_confirmed\":false}","name":"record_temperature"},"type":"function","extra_content":{"google":{"thought_signature":"c2lnbmF0dXJl"}}}]},"finish_reason":"tool_calls","index":0}],"created":1,"model":"gemini","object":"chat.completion.chunk","usage":{"completion_tokens":20,"prompt_tokens":700,"total_tokens":720}}
+
+data: [DONE]

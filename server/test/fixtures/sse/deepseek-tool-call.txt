@@ -1,0 +1,13 @@
+data: {"id":"x","choices":[{"index":0,"delta":{"role":"assistant","content":""}}]}
+
+data: {"id":"x","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_ds_1","type":"function","function":{"name":"record_temperature","arguments":""}}]}}]}
+
+data: {"id":"x","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"measured\": true, "}}]}}]}
+
+data: {"id":"x","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"value_f\": 100.8, "}}]}}]}
+
+data: {"id":"x","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"patient_confirmed\": false}"}}]}}]}
+
+data: {"id":"x","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":812,"completion_tokens":31}}
+
+data: [DONE]

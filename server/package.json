@@ -8,7 +8,8 @@
     "start": "node dist/main.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint --config ../eslint.config.js ."
+    "lint": "eslint --config ../eslint.config.js .",
+    "llm:smoke": "tsx scripts/llm-smoke.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
