@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { systemClock } from './clock.js';
 import { loadConfig } from './db/config-store.js';
 import { rebuildDatabase } from './db/seed.js';
+import { createEventBus } from './events.js';
 import { createHttpServer } from './http/app.js';
 import { createLlmAdapter, type LlmProfileName } from './llm/select.js';
 import { createMissedCallEvents } from './scheduler/missed-calls.js';
@@ -24,13 +25,14 @@ const config = loadConfig(db);
 // Fail at boot, not on the first call, when the selected profile has no key.
 createLlmAdapter(profile, config, process.env);
 
+const events = createEventBus();
 const deps: VoiceDeps = {
-  db, config, clock: systemClock, env: process.env,
+  db, config, clock: systemClock, env: process.env, events,
   telephony: createTwilioClient(process.env),
   llmFactory: () => createLlmAdapter(profile, config, process.env),
   callEvents: noCallEvents,
 };
-deps.callEvents = createMissedCallEvents({ db, config, clock: systemClock, notifier: createCaregiverCallNotifier(deps) });
+deps.callEvents = createMissedCallEvents({ db, config, clock: systemClock, notifier: createCaregiverCallNotifier(deps), events });
 
 // The scheduler places real, paid calls; it runs only when the owner turns it on.
 if (process.env.SCHEDULER_ENABLED === 'true') {
@@ -44,5 +46,5 @@ server.on('error', (error) => {
   process.exit(1);
 });
 server.listen(port, () => {
-  console.log(`Mitten server listening on port ${port} (LLM profile ${profile})`);
+  console.log(`Mitten server listening on port ${port} (LLM profile ${profile}); dashboard at http://localhost:${port}/`);
 });

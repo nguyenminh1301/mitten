@@ -10,6 +10,7 @@ import type { CallStatus } from '../../src/domain.js';
 import { createHttpServer } from '../../src/http/app.js';
 import { createMockAdapter, type MockTurn } from '../../src/llm/mock.js';
 import type { VoiceDeps } from '../../src/voice/deps.js';
+import { createEventBus, type ChangeEvent } from '../../src/events.js';
 import { createFakeTelephony } from '../../src/voice/telephony.js';
 
 export const TOKEN = 'test-auth-token';
@@ -31,8 +32,11 @@ export function voiceHarness(opts: { turns?: MockTurn[][]; env?: NodeJS.ProcessE
   const scripts = [...(opts.turns ?? [])];
   const llms: Array<ReturnType<typeof createMockAdapter>> = [];
   const delays: number[] = [];
+  const published: ChangeEvent[] = [];
+  const events = createEventBus();
+  events.subscribe((e) => published.push(e));
   const deps: VoiceDeps = {
-    db, config, clock, telephony, env,
+    db, config, clock, telephony, env, events,
     llmFactory: () => {
       const llm = createMockAdapter(scripts.shift() ?? []);
       llms.push(llm);
@@ -41,7 +45,7 @@ export function voiceHarness(opts: { turns?: MockTurn[][]; env?: NodeJS.ProcessE
     callEvents: { onCallEnded: (id, status) => { ended.push([id, status]); return Promise.resolve(); } },
   };
   const server = createHttpServer(deps, { delay: (ms) => { delays.push(ms); return Promise.resolve(); } });
-  return { db, config, clock, telephony, env, deps, server, ended, llms, delays };
+  return { db, config, clock, telephony, env, deps, server, ended, llms, delays, events, published };
 }
 
 export async function listen(server: http.Server): Promise<string> {

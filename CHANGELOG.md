@@ -16,3 +16,4 @@ All notable changes to this project are recorded here.
 - Check-in call session that reads numbers back before storing them, runs the rules after every answer, refuses to finish with questions left, and escalates to the clinic triage line or the 911 script with a caregiver alert.
 - Phone calls over Twilio ConversationRelay: inbound demo line, outbound check-ins and Call now for seeded numbers only, transfer to the triage line on a red flag, hang-up after the 911 line, and caregiver alert calls with a cooldown.
 - Scheduler for daily check-in calls at each patient's local time, with a retry after the care plan's delay and one yellow alert after the patient's number of missed calls in a row; off unless `SCHEDULER_ENABLED=true`.
+- Dashboard API: read models for every screen, alert handling, schedule editing, a live Server-Sent Events stream and static serving of the built dashboard.

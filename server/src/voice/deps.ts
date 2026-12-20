@@ -7,11 +7,12 @@ import type { TelephonyClient } from './telephony.js';
 
 export interface CallEvents { onCallEnded(callId: string, status: CallStatus): Promise<void> }
 
-export interface ChangeEventSink { publish(e: { topic: 'calls' | 'turns' | 'observations' | 'alerts' | 'notifications' | 'care_plans'; patientId: string; callId?: string; alertId?: string }): void }
+export type { EventSink as ChangeEventSink } from '../events.js';
+import type { EventBus, EventSink } from '../events.js';
 
 export interface VoiceDeps {
   db: DatabaseSync; config: AppConfig; clock: Clock; telephony: TelephonyClient; env: NodeJS.ProcessEnv;
-  llmFactory: () => LlmAdapter; callEvents: CallEvents; events?: ChangeEventSink;
+  llmFactory: () => LlmAdapter; callEvents: CallEvents; events?: EventSink | EventBus;
 }
 
 export const noCallEvents: CallEvents = { onCallEnded: () => Promise.resolve() };

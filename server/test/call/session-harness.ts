@@ -8,6 +8,7 @@ import { openDatabase } from '../../src/db/database.js';
 import { loadFixtures, seedDatabase } from '../../src/db/seed.js';
 import type { CallTrigger } from '../../src/domain.js';
 import { createMockAdapter, type MockTurn } from '../../src/llm/mock.js';
+import { createEventBus, type ChangeEvent } from '../../src/events.js';
 
 export const HARNESS_NOW = new Date('2030-01-16T15:00:00Z');   // test data: the morning after the seeded "today"
 
@@ -19,10 +20,13 @@ export function createSessionHarness(turns: MockTurn[], opts: { patientId?: stri
   const llm = createMockAdapter(turns);
   const output = { spoken: [] as string[], finals: [] as Array<{ text: string; interruptible: boolean }>, handoff: null as Handoff | null };
   const alerts: Alert[] = [];
+  const published: ChangeEvent[] = [];
+  const events = createEventBus();
+  events.subscribe((e) => published.push(e));
   const trigger = opts.trigger ?? 'scheduled';
   const call = createCall(db, { patientId: opts.patientId ?? 'ruth-alvarez', direction: trigger === 'inbound' ? 'inbound' : 'outbound', trigger, startedAt: clock.now().toISOString() });
   const session = new CallSession(call.id, {
-    db, config, llm, clock,
+    db, config, llm, clock, events,
     output: {
       sendText(text, last, options) {
         if (text !== '') output.spoken.push(text);
@@ -34,5 +38,5 @@ export function createSessionHarness(turns: MockTurn[], opts: { patientId?: stri
   });
   /** What Twilio would report when the call ends. */
   const hangUpLine = () => updateCallStatus(db, call.id, 'completed', clock.now().toISOString());
-  return { session, db, config, llm, output, alerts, clock, callId: call.id, hangUpLine };
+  return { session, db, config, llm, output, alerts, clock, callId: call.id, hangUpLine, published };
 }
