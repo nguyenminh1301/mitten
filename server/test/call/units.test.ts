@@ -72,8 +72,12 @@ describe('emergency guard', () => {
     ['not really, I have chest pain', 'chest pain'],
     ['my chest is tight and I feel like I am passing out', 'chest is tight'],
     ['Chest pain? No.', 'chest pain'],
+    ["I fell and I can't get up", "can't get up"],
+    ['I fell and cannot get up', 'cannot get up'],
+    ["No. I can't stand up.", "can't stand up"],
+    ['I fell and hit my head', 'hit my head'],
   ])('matches %s', (text, keyword) => expect(detectEmergency(text, CFG)?.keyword).toBe(keyword));
-  test.each(['no chest pain', "I don't have chest pain", 'I never had trouble breathing', 'without any chest pain today', '', 'I feel fine'])(
+  test.each(['no chest pain', "I don't have chest pain", 'I never had trouble breathing', 'without any chest pain today', '', 'I feel fine', 'I fell but I can get up', "I can't stand the cold", "I didn't hit my head"])(
     'does not match %s', (t) => expect(detectEmergency(t, CFG)).toBeNull());
   test('keywords come from config', () => {
     expect(detectEmergency('please help me', CFG)).toBeNull();
