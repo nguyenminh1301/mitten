@@ -10,3 +10,4 @@ coverage/
 *.db
 *.db-journal
 *.tsbuildinfo
+server/data/
