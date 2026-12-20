@@ -11,11 +11,14 @@ export function LoadError({ error }: { error: Error }) {
   return <EmptyState title="Could not load this page" text={`Please try again in a moment. (${error.message})`} />;
 }
 
-/** Shows a view once it loads, or the loading and error states. */
+/**
+ * Shows a view once it loads, or the loading and error states.
+ * A loaded answer can itself be null (no live call), so the screen gets it and shows its own empty state.
+ */
 export function Load<T>({ view, children }: { view: { data: T | null; error: Error | null; loading: boolean }; children: (data: T) => ReactNode }) {
   if (view.error && view.data === null) return <LoadError error={view.error} />;
-  if (view.data === null) return view.loading ? <Loading /> : null;
-  return <>{children(view.data)}</>;
+  if (view.data === null && view.loading) return <Loading />;
+  return <>{children(view.data as T)}</>;
 }
 
 export function UiLevelBadge({ level, text, big }: { level: UiLevel; text?: string; big?: boolean }) {
