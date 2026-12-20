@@ -1,0 +1,15 @@
+/* Small additions to the generated kit for states the static canvas does not show. */
+.mt-face-initials { display: inline-grid; place-items: center; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 800; flex: none; }
+.mt-error { color: var(--urgent); font-weight: 700; margin: 0; }
+.mt-toast { position: fixed; left: 50%; bottom: calc(var(--tabbar-height) + 16px); transform: translateX(-50%); z-index: var(--z-toast); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: var(--radius-sm); box-shadow: var(--shadow-3); max-width: calc(100vw - 32px); }
+.mt-btn[disabled] { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+.mt-pick.is-disabled { opacity: .6; cursor: not-allowed; }
+.mt-loading { padding: 48px 0; text-align: center; color: var(--ink-muted); }
+.mt-wrap, .mt-panel, .mt-need, .mt-line, .mt-row-text, .mt-need-title, .mt-need-meta { min-width: 0; overflow-wrap: anywhere; }
+.mt-panel-urgent{background:var(--urgent-soft);border-color:var(--urgent-line)}
+.mt-strip .is-none{background:transparent}
+.mt-sevgrid .mt-sev-none{background:transparent;color:var(--ink-muted)}
+.mt-tile-watch{background:var(--watch-soft);border-color:var(--watch-line)}
+@media (min-width:601px){.mt-app-public{display:block;height:auto;overflow:visible}}
+.mt-journal-text{font-weight:500}
+.mt-strip .is-none::after{content:"–";color:var(--ink-muted)}

@@ -1,0 +1,11 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "No chest pain, just tired."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "How are you feeling today?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c2", "name": "record_symptom", "argumentsJson": "{\"name\": \"fatigue\", \"present\": true, \"patient_confirmed\": false}"}}], "expectUserIncludes": "tired"},
+    {"events": [{"type": "text", "delta": "Did you take your temperature?"}]}
+  ],
+  "expect": {"outcome": "hung_up", "level": "green", "handoff": null, "alertLevels": [], "spokenIncludes": ["Did you take your temperature?"], "storedSlots": ["identity", "symptoms"]}
+}

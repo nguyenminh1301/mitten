@@ -1,0 +1,17 @@
+[
+  {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+  {"events": [{"type": "text", "delta": "Thanks, Margaret. Yesterday you mentioned tingling in the cold. How is it today? And have you taken your temperature this morning?"}]},
+  {"expectUserIncludes": "98.6", "events": [{"type": "tool_call", "call": {"id": "call_2", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": false}"}}]},
+  {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_3", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": true}"}}]},
+  {"events": [{"type": "text", "delta": "Got it. How would you rate the tingling from 0 to 10, and is it better, the same or worse?"}]},
+  {"expectUserIncludes": "3", "events": [{"type": "tool_call", "call": {"id": "call_4", "name": "record_symptom", "argumentsJson": "{\"name\": \"cold_tingling\", \"present\": true, \"severity\": 3, \"trend\": \"better\", \"patient_confirmed\": false}"}}]},
+  {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_5", "name": "record_symptom", "argumentsJson": "{\"name\": \"cold_tingling\", \"present\": true, \"severity\": 3, \"trend\": \"better\", \"patient_confirmed\": true}"}}]},
+  {"events": [{"type": "text", "delta": "Thank you. Is the tingling getting in the way of things you do around the house, and did you go outside today?"}]},
+  {"expectUserIncludes": "no", "events": [{"type": "tool_call", "call": {"id": "call_6", "name": "record_cold_exposure", "argumentsJson": "{\"tingling\": true, \"limits_daily_activities\": false, \"minutes_outdoors\": 10, \"home_warm_enough\": true}"}}]},
+  {"events": [{"type": "text", "delta": "Did you take your ondansetron today?"}]},
+  {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_7", "name": "record_medication", "argumentsJson": "{\"taken\": true}"}}]},
+  {"events": [{"type": "text", "delta": "Has anyone around you had a cold, the flu or a fever?"}]},
+  {"expectUserIncludes": "no", "events": [{"type": "tool_call", "call": {"id": "call_8", "name": "record_sick_contacts", "argumentsJson": "{\"present\": false}"}}]},
+  {"events": [{"type": "text", "delta": "Any other symptoms today, like nausea, tiredness or mouth sores?"}]},
+  {"expectUserIncludes": "no", "events": [{"type": "tool_call", "call": {"id": "call_9", "name": "record_symptom", "argumentsJson": "{\"name\": \"none\", \"present\": false, \"patient_confirmed\": true}"}}, {"type": "tool_call", "call": {"id": "call_10", "name": "finish_call", "argumentsJson": "{}"}}]}
+]

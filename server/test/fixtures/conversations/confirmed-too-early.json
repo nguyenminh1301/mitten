@@ -1,0 +1,10 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "98.9."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Did you take your temperature?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c989.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.9, \"patient_confirmed\": true}"}}], "expectUserIncludes": "98.9"}
+  ],
+  "expect": {"outcome": "hung_up", "level": "green", "handoff": null, "alertLevels": [], "spokenIncludes": ["I heard 98.9 degrees"], "storedSlots": ["identity"]}
+}

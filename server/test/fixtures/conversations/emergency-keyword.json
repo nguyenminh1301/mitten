@@ -1,0 +1,9 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "I can't breathe very well."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Did you take your temperature?"}]}
+  ],
+  "expect": {"outcome": "emergency", "level": "emergency", "handoff": "emergency", "alertLevels": ["emergency"], "spokenIncludes": ["Please hang up now and call 9 1 1"], "storedSlots": ["identity"], "llmRequests": 2}
+}

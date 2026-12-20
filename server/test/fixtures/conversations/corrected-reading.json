@@ -1,0 +1,13 @@
+{
+  "patientId": "ruth-alvarez",
+  "utterances": ["Yes.", "100.8.", "No, it was 100.2.", "Yes, 100.2."],
+  "turns": [
+    {"events": [{"type": "tool_call", "call": {"id": "c1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
+    {"events": [{"type": "text", "delta": "Did you take your temperature?"}]},
+    {"events": [{"type": "tool_call", "call": {"id": "c1008.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 100.8, \"patient_confirmed\": false}"}}], "expectUserIncludes": "100.8"},
+    {"events": [{"type": "tool_call", "call": {"id": "c1002.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 100.2, \"patient_confirmed\": false}"}}], "expectUserIncludes": "100.2"},
+    {"events": [{"type": "tool_call", "call": {"id": "c1002.0", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 100.2, \"patient_confirmed\": true}"}}], "expectUserIncludes": "yes"},
+    {"events": [{"type": "text", "delta": "Any side effects today?"}]}
+  ],
+  "expect": {"outcome": "hung_up", "level": "green", "handoff": null, "alertLevels": [], "spokenIncludes": ["I heard 100.8 degrees", "I heard 100.2 degrees"], "storedSlots": ["identity", "temperature"], "temperatureF": 100.2}
+}
