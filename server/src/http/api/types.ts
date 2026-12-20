@@ -18,7 +18,7 @@ export function toUiLevel(level: Level | null): UiLevel {
 export interface PersonRef { id: string; name: string; firstName: string; timeZone: string }
 export interface NotificationView {
   id: string; caregiverName: string; relationship: string; channel: 'voice' | 'sms';
-  status: 'ringing' | 'answered' | 'noanswer' | 'queued' | 'failed' | 'skipped'; at: string;
+  status: 'ringing' | 'answered' | 'noanswer' | 'queued' | 'failed' | 'skipped'; at: string; timeZone: string;
 }
 export interface AlertView {
   id: string; patient: PersonRef; callId: string | null; level: 'urgent' | 'watch'; isEmergency: boolean; title: string; reasons: string[];

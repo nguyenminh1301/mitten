@@ -40,7 +40,9 @@ const NOTIFY_STATUS: Record<NotificationRecord['status'], NotificationView['stat
 
 function notificationView(db: DatabaseSync, n: NotificationRecord): NotificationView {
   const caregiver = getCaregiver(db, n.caregiverId);
+  const patient = caregiver ? getPatient(db, caregiver.patientId) : null;
   return {
+    timeZone: patient?.timeZone ?? 'UTC',
     id: n.id, caregiverName: caregiver?.name ?? 'Caregiver', relationship: caregiver?.relationship ?? '', channel: n.channel,
     status: NOTIFY_STATUS[n.status], at: n.updatedAt,
   };
