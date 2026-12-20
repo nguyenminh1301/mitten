@@ -1,8 +1,8 @@
 {
   "rules": { "feverThresholdF": 100.4, "fluidsNotKeptDownHours": 24, "symptomWorseningMargin": 2, "symptomSeverityYellow": 7, "missedMedicationDaysYellow": 2, "missedCallsYellow": 3 },
   "emergency": {
-    "keywords": ["can't breathe", "cannot breathe", "can not breathe", "trouble breathing", "hard to breathe", "short of breath", "chest pain", "chest hurts", "chest is tight", "passing out", "passed out", "fainted"],
-    "negators": ["no", "not", "don't have", "do not have", "without", "never", "haven't had", "have not had"],
+    "keywords": ["can't breathe", "cannot breathe", "can not breathe", "trouble breathing", "hard to breathe", "short of breath", "chest pain", "chest hurts", "chest is tight", "passing out", "passed out", "fainted", "can't get up", "cannot get up", "can not get up", "can't stand up", "cannot stand up", "can not stand up", "hit my head"],
+    "negators": ["no", "not", "don't have", "do not have", "without", "never", "haven't had", "have not had", "didn't", "did not"],
     "clauseBreaks": ["but", "and", "though", "although", "except"],
     "negationWindowWords": 3
   },

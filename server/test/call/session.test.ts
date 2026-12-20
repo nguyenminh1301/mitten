@@ -94,6 +94,16 @@ describe('call session', () => {
     expect(getCall(h.db, h.callId)?.outcome).toBe('emergency');
   });
 
+  test('a fall where the patient cannot get up takes the 911 path and alerts the caregiver', async () => {
+    const h = createSessionHarness([identity, say('How is the tingling today?')], { patientId: 'margaret-chen', trigger: 'inbound' });
+    h.session.start();
+    await h.session.handleUtterance('Yes.');
+    await h.session.handleUtterance("Oh my god, I just fell. I can't get up.");
+    expect(getCall(h.db, h.callId)?.outcome).toBe('emergency');
+    expect(listTurns(h.db, h.callId).at(-1)?.text).toContain('call 9 1 1');
+    expect(h.output.handoff?.reason).toBe('emergency');
+  });
+
   test('the system prompt says Mitten cannot call anyone for help', async () => {
     const h = createSessionHarness([identity, say('How are you?')]);
     h.session.start();
