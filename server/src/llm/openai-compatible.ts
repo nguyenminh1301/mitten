@@ -1,4 +1,5 @@
 import type { LlmProfileConfig } from '../config/config.js';
+import { hedgedFetch } from './hedged-fetch.js';
 import { readSseData } from './sse.js';
 import { LlmError, type ChatMessage, type LlmAdapter, type LlmEvent, type LlmTurnRequest, type ToolCall } from './types.js';
 
@@ -25,8 +26,6 @@ function toWireMessage(m: ChatMessage): Record<string, unknown> {
   }
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /** One streaming adapter for providers with an OpenAI-compatible Chat Completions endpoint (Gemini). */
 export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey: string, fetchImpl: typeof fetch = fetch): LlmAdapter {
   const name = `${profile.provider}:${profile.model}`;
@@ -44,28 +43,24 @@ export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey:
       max_tokens: profile.maxTokens,
       ...profile.extraBody,
     });
-    for (let attempt = 0; ; attempt += 1) {
-      let response: Response;
-      try {
-        response = await fetchImpl(url, {
+    let response: Response;
+    try {
+      response = await hedgedFetch(
+        async (attemptSignal) => fetchImpl(url, {
           method: 'POST',
           headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
           body,
-          signal,
-        });
-      } catch (error) {
-        throw new LlmError(`${name} request failed: ${(error as Error).message}`, profile.provider, null, true);
-      }
-      if (response.ok && response.body) return response;
-      const status = response.status;
-      const retryable = status === 429 || status >= 500;
-      await response.body?.cancel().catch(() => undefined);
-      if (retryable && attempt === 0) {
-        await sleep(profile.retryBackoffMs);
-        continue;
-      }
-      throw new LlmError(`${name} answered HTTP ${status}`, profile.provider, status, retryable);
+          signal: attemptSignal,
+        }),
+        { hedgeAfterMs: profile.hedgeAfterMs, retryDelayMs: profile.retryBackoffMs, signal },
+      );
+    } catch (error) {
+      throw new LlmError(`${name} request failed: ${(error as Error).message}`, profile.provider, null, true);
     }
+    if (response.ok && response.body) return response;
+    const { status } = response;
+    await response.body?.cancel().catch(() => undefined);
+    throw new LlmError(`${name} answered HTTP ${status}`, profile.provider, status, status === 429 || status >= 500);
   }
 
   return {

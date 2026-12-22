@@ -2,7 +2,7 @@ import type { RulesConfig } from '../rules/types.js';
 
 export interface LlmProfileConfig {
   provider: 'gemini'; baseUrl: string; model: string; apiKeyEnv: string;
-  temperature: number; maxTokens: number; timeoutMs: number; retryBackoffMs: number; extraBody: Record<string, unknown>;
+  temperature: number; maxTokens: number; timeoutMs: number; hedgeAfterMs: number; retryBackoffMs: number; extraBody: Record<string, unknown>;
 }
 
 export interface AppConfig {
@@ -34,7 +34,7 @@ type Spec =
 
 const PROFILE: Spec = {
   provider: 'provider', baseUrl: 'string', model: 'string', apiKeyEnv: 'string', temperature: 'nonNegative',
-  maxTokens: 'positive', timeoutMs: 'positive', retryBackoffMs: 'nonNegative', extraBody: 'record',
+  maxTokens: 'positive', timeoutMs: 'positive', hedgeAfterMs: 'positive', retryBackoffMs: 'nonNegative', extraBody: 'record',
 };
 
 const SPEC: Spec = {
