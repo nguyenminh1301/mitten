@@ -76,7 +76,8 @@ export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey:
       const started = performance.now();
       let firstTokenMs: number | null = null;
       let usage: { promptTokens: number; completionTokens: number } | null = null;
-      const calls = new Map<number, ToolCall>();
+      const calls: ToolCall[] = [];
+      const openCall = new Map<number, ToolCall>();
       try {
         const response = await open(request, combined);
         if (!response.body) throw new LlmError(`${name} returned no body`, profile.provider, response.status, true);
@@ -97,15 +98,18 @@ export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey:
           (delta.tool_calls ?? []).forEach((part, position) => {
             firstTokenMs ??= Math.round(performance.now() - started);
             const index = part.index ?? position;
-            const existing = calls.get(index);
-            if (!existing) {
+            const existing = openCall.get(index);
+            // Gemini sends parallel calls whole, all with index 0; a second name on an index is a new call, not a fragment.
+            if (!existing || (part.function?.name && existing.name)) {
               const { index: _i, id, type: _t, function: fn, ...extra } = part;
-              calls.set(index, {
-                id: id ?? `call_${index}`,
+              const call: ToolCall = {
+                id: id || `call_${calls.length}`,
                 name: fn?.name ?? '',
                 argumentsJson: fn?.arguments ?? '',
                 ...(Object.keys(extra).length > 0 && { providerExtra: extra }),
-              });
+              };
+              openCall.set(index, call);
+              calls.push(call);
             } else {
               if (part.function?.name && !existing.name) existing.name = part.function.name;
               existing.argumentsJson += part.function?.arguments ?? '';
@@ -116,9 +120,8 @@ export function createOpenAiCompatibleAdapter(profile: LlmProfileConfig, apiKey:
         if (error instanceof LlmError) throw error;
         throw new LlmError(`${name} stream failed: ${(error as Error).message}`, profile.provider, null, true);
       }
-      for (const index of [...calls.keys()].sort((a, b) => a - b)) {
-        const call = calls.get(index);
-        if (call) yield { type: 'tool_call', call: { ...call, argumentsJson: call.argumentsJson || '{}' } };
+      for (const call of calls) {
+        yield { type: 'tool_call', call: { ...call, argumentsJson: call.argumentsJson || '{}' } };
       }
       yield { type: 'done', firstTokenMs, usage };
     },
