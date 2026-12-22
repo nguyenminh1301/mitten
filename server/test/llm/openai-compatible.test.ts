@@ -35,6 +35,17 @@ describe('openai-compatible adapter', () => {
     const calls = toolCalls(await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('gemini-tool-call.txt'))])).streamTurn(request)));
     expect(calls[0]).toMatchObject({ id: 'call_0', name: 'record_temperature' });
   });
+  test('keeps parallel tool calls apart when the provider gives them all index 0', async () => {
+    const chunk = (part: object) => `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [part] } }] })}\n\n`;
+    const body = chunk({ index: 0, id: 'c1', function: { name: 'record_symptom', arguments: '{"name":"fever"}' } })
+      + chunk({ index: 0, id: 'c2', function: { name: 'record_temperature', arguments: '{"value_f":' } })
+      + chunk({ index: 0, function: { arguments: '101}' } }) + 'data: [DONE]\n\n';
+    const calls = toolCalls(await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(body)])).streamTurn(request)));
+    expect(calls.map((c) => [c.id, c.name, c.argumentsJson])).toEqual([
+      ['c1', 'record_symptom', '{"name":"fever"}'],
+      ['c2', 'record_temperature', '{"value_f":101}'],
+    ]);
+  });
   test('echoes provider fields on tool calls', async () => {
     const fetchImpl = fakeFetch([ok(sse('gemini-tool-call.txt')), ok(sse('text-only.txt'))]);
     const adapter = createOpenAiCompatibleAdapter(profile(), 'k', fetchImpl);
