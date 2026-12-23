@@ -217,7 +217,7 @@ From the Devpost page, read 2026-12-13. The Rules page lists only dates; there i
 | Voice latency feels slow | Small fast model, short prompts, streaming, measured before the video |
 | LLM skips questions or ends early | Server refuses `finish_call` with empty slots |
 | LLM misses an emergency | Keyword guard independent of the LLM; rules on structured data |
-| Gemini free tier rate limits during judging | Backoff, scripted fallback line |
+| Gemini free tier rate limits and stalls during judging | A second identical request after 2 s or after an error, first answer wins; scripted fallback line |
 | Render free tier sleeps or wipes disk | Seed on boot, keep-alive ping, paid plan only for judging |
 | US SMS blocked without A2P registration | Caregiver alerts go by voice call; SMS channel kept off by default |
 | Clinical inaccuracy in front of oncology judges | Every rule and reminder cites a source; no advice beyond "contact your care team" |
