@@ -27,42 +27,42 @@ describe('seed', () => {
     const patients = listPatients(db);
     expect(patients).toHaveLength(5);
     for (const p of patients) expect(getCallHistory(db, p.id, 20).length).toBeGreaterThan(0);
-    const margaret = getPatient(db, 'margaret-chen');
-    if (!margaret) throw new Error('missing');
-    expect(localDate(new Date(getCallHistory(db, margaret.id, 1)[0]?.startedAt ?? ''), margaret.timeZone)).toBe(localDate(NOW, margaret.timeZone));
-    expect(cycleDay(margaret, localDate(NOW, margaret.timeZone))).toBe(4);
+    const gloria = getPatient(db, 'gloria-bennett');
+    if (!gloria) throw new Error('missing');
+    expect(localDate(new Date(getCallHistory(db, gloria.id, 1)[0]?.startedAt ?? ''), gloria.timeZone)).toBe(localDate(NOW, gloria.timeZone));
+    expect(cycleDay(gloria, localDate(NOW, gloria.timeZone))).toBe(4);
   });
 
   test('phones come from env with fictional fallback and only env numbers are callable', () => {
     const plain = seeded();
-    expect(getPatient(plain, 'margaret-chen')).toMatchObject({ phone: '+12025550101', callable: false });
-    expect(getCaregivers(plain, 'margaret-chen')[0]).toMatchObject({ phone: '+12025550111', callable: false });
+    expect(getPatient(plain, 'gloria-bennett')).toMatchObject({ phone: '+12025550101', callable: false });
+    expect(getCaregivers(plain, 'gloria-bennett')[0]).toMatchObject({ phone: '+12025550111', callable: false });
     const withEnv = seeded({ DEMO_PATIENT_PHONE: '+15005550006', DEMO_CAREGIVER_PHONE_1: '+15005550007' });
-    expect(getPatient(withEnv, 'margaret-chen')).toMatchObject({ phone: '+15005550006', callable: true });
-    expect(getCaregivers(withEnv, 'margaret-chen')[0]).toMatchObject({ phone: '+15005550007', callable: true });
+    expect(getPatient(withEnv, 'gloria-bennett')).toMatchObject({ phone: '+15005550006', callable: true });
+    expect(getCaregivers(withEnv, 'gloria-bennett')[0]).toMatchObject({ phone: '+15005550007', callable: true });
   });
 
   test('a blank phone variable counts as unset, so that person is never called', () => {
     const blank = seeded({ DEMO_CAREGIVER_PHONE_1: ' ' });
-    expect(getCaregivers(blank, 'margaret-chen')[0]).toMatchObject({ phone: '+12025550111', callable: false });
+    expect(getCaregivers(blank, 'gloria-bennett')[0]).toMatchObject({ phone: '+12025550111', callable: false });
   });
 
   test('today rows never start in the future', () => {
-    const early = new Date('2030-01-15T13:00:00Z');   // 07:00 in Chicago, before Margaret's 08:30 call
+    const early = new Date('2030-01-15T13:00:00Z');   // 07:00 in Chicago, before Gloria's 08:30 call
     const db = seeded({}, early);
     for (const p of listPatients(db)) {
       for (const h of getCallHistory(db, p.id, 20)) expect(Date.parse(h.startedAt)).toBeLessThanOrEqual(early.getTime() - 5 * 60_000);
     }
   });
 
-  test('exactly one demo persona', () => expect(getDemoPersona(seeded()).id).toBe('margaret-chen'));
+  test('exactly one demo persona', () => expect(getDemoPersona(seeded()).id).toBe('gloria-bennett'));
 
   test('seeded alerts carry one family notification each per caregiver', () => {
     const db = seeded();
     const alerts = listAlerts(db);
     expect(alerts.length).toBeGreaterThanOrEqual(3);
     for (const a of alerts) expect(listNotifications(db, { alertId: a.id })).toHaveLength(getCaregivers(db, a.patientId).length);
-    expect(listAlerts(db, { openOnly: true }).map((a) => a.patientId).sort()).toEqual(['margaret-chen', 'walter-brooks']);
+    expect(listAlerts(db, { openOnly: true }).map((a) => a.patientId).sort()).toEqual(['gloria-bennett', 'walter-brooks']);
   });
 
   test('history timestamps fall on past local days at the call time', () => {
@@ -96,7 +96,7 @@ describe('seed', () => {
   test('latest call carries open items for the next follow-up', () => {
     const db = seeded();
     expect(getLastCompletedCall(db, 'joe-okafor')?.openItems).toEqual(['mouth sores 1 out of 10']);
-    expect(getLastCompletedCall(db, 'margaret-chen')?.openItems).toEqual(['cold tingling that limits daily activities']);
+    expect(getLastCompletedCall(db, 'gloria-bennett')?.openItems).toEqual(['cold tingling that limits daily activities']);
   });
 
   test('rebuild removes the old file and its wal files', () => {

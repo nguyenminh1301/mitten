@@ -17,7 +17,7 @@ A phone call needs no app, no smartphone and no typing, which suits tired and ol
 
 ## Try it
 
-- Call the demo line: **+1 (442) 435-4943** (US, English). You play Margaret Chen, a sample patient on day 4 of her first oxaliplatin cycle.
+- Call the demo line: **+1 (442) 435-4943** (US, English). You play Gloria Bennett, a sample patient on day 4 of her first oxaliplatin cycle.
 - Open the dashboard: https://mitten-9zgs.onrender.com and watch the call appear under Live call.
 
 Things to say on the call:
@@ -91,7 +91,7 @@ Configuration comes from environment variables. `.env.example` lists every name.
 | `GEMINI_API_KEY` | Read only by the `dev` profile |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio REST calls and webhook signature checks |
 | `TWILIO_PHONE_NUMBER` | The demo line and caller ID |
-| `DEMO_PATIENT_PHONE` | Your phone, used as Margaret Chen for Call now |
+| `DEMO_PATIENT_PHONE` | Your phone, used as Gloria Bennett for Call now |
 | `PUBLIC_BASE_URL` | Public URL Twilio calls back to (on Render, the service URL is used when this is unset) |
 | `DATABASE_PATH` | SQLite file |
 | `SCHEDULER_ENABLED` | `true` turns on daily calls; anything else keeps them off |
@@ -101,7 +101,7 @@ Configuration comes from environment variables. `.env.example` lists every name.
 Mitten uses one Twilio number and one real phone:
 
 - `TWILIO_PHONE_NUMBER`: the Twilio number. Callers dial it to reach the demo line, and every outbound call comes from it. In the Twilio Console, set its "A call comes in" webhook to `POST <service URL>/twilio/voice/inbound`.
-- `DEMO_PATIENT_PHONE`: your own phone. Mitten treats it as the demo patient Margaret Chen, and Call now on the dashboard dials it. Calls to a phone outside the US need that country enabled in Twilio's Voice Geographic Permissions and are billed at international rates.
+- `DEMO_PATIENT_PHONE`: your own phone. Mitten treats it as the demo patient Gloria Bennett, and Call now on the dashboard dials it. Calls to a phone outside the US need that country enabled in Twilio's Voice Geographic Permissions and are billed at international rates.
 
 On a red flag the clinic triage line is a message played in the same call, and caregiver alert calls are recorded on the dashboard without being dialled. The other seeded people keep fictional numbers and are never called.
 

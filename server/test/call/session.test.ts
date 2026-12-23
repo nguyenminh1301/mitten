@@ -17,7 +17,7 @@ describe('call session', () => {
   });
 
   test('inbound demo-line calls always open with the disclaimer', () => {
-    const h = createSessionHarness([], { patientId: 'margaret-chen', trigger: 'inbound' });
+    const h = createSessionHarness([], { patientId: 'gloria-bennett', trigger: 'inbound' });
     h.session.start();
     expect(listTurns(h.db, h.callId)[0]?.text.startsWith(DISCLAIMER)).toBe(true);
   });
@@ -57,7 +57,7 @@ describe('call session', () => {
   });
 
   test('ends the call with a fixed line when the patient says goodbye, without asking the model', async () => {
-    const h = createSessionHarness([identity, say('Please call 911 right now.')], { patientId: 'margaret-chen', trigger: 'inbound' });
+    const h = createSessionHarness([identity, say('Please call 911 right now.')], { patientId: 'gloria-bennett', trigger: 'inbound' });
     h.session.start();
     await h.session.handleUtterance('Yes.');
     const requests = h.llm.requests.length;
@@ -95,7 +95,7 @@ describe('call session', () => {
   });
 
   test('a fall where the patient cannot get up takes the 911 path and alerts the caregiver', async () => {
-    const h = createSessionHarness([identity, say('How is the tingling today?')], { patientId: 'margaret-chen', trigger: 'inbound' });
+    const h = createSessionHarness([identity, say('How is the tingling today?')], { patientId: 'gloria-bennett', trigger: 'inbound' });
     h.session.start();
     await h.session.handleUtterance('Yes.');
     await h.session.handleUtterance("Oh my god, I just fell. I can't get up.");
