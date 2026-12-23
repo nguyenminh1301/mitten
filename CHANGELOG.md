@@ -27,6 +27,7 @@ All notable changes to this project are recorded here.
 
 ### Changed
 
+- Sample data: the demo patient is now Gloria Bennett, with her son Marcus Bennett as caregiver and a new cartoon face for each; her age, treatment and history stay the same.
 - Phone setup uses one Twilio number (`TWILIO_PHONE_NUMBER`) and the owner's phone as the demo patient (`DEMO_PATIENT_PHONE`): a red flag plays the clinic triage-line message in the same call instead of dialling a second number, and the triage-line webhook is removed.
 
 ### Removed

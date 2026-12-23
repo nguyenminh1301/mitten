@@ -1,6 +1,6 @@
 data: {"choices":[{"index":0,"delta":{"role":"assistant","content":"Thanks, "}}]}
 
-data: {"choices":[{"index":0,"delta":{"content":"Margaret. "}}]}
+data: {"choices":[{"index":0,"delta":{"content":"Gloria. "}}]}
 
 data: {"choices":[{"index":0,"delta":{"content":"Did you take your medicines today?"}}]}
 

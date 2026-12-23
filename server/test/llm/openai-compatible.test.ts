@@ -22,7 +22,7 @@ const toolCalls = (events: LlmEvent[]): ToolCall[] => events.flatMap((e) => (e.t
 describe('openai-compatible adapter', () => {
   test('streams text deltas in order', async () => {
     const events = await collect(createOpenAiCompatibleAdapter(profile(), 'k', fakeFetch([ok(sse('text-only.txt'))])).streamTurn(request));
-    expect(events.filter((e) => e.type === 'text').map((e) => (e.type === 'text' ? e.delta : '')).join('')).toBe('Thanks, Margaret. Did you take your medicines today?');
+    expect(events.filter((e) => e.type === 'text').map((e) => (e.type === 'text' ? e.delta : '')).join('')).toBe('Thanks, Gloria. Did you take your medicines today?');
     expect(events.at(-1)?.type).toBe('done');
   });
   test('joins tool-call argument fragments by index', async () => {
