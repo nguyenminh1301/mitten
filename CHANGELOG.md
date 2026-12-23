@@ -32,6 +32,7 @@ All notable changes to this project are recorded here.
 
 ### Removed
 
+- Two generated SQLite side files with sample data are no longer tracked; the server creates its data folder on start.
 - LLM: the DeepSeek profile and the provider benchmark; every call uses Gemini on its free tier, and `DEEPSEEK_API_KEY` is no longer read.
 
 ### Fixed
