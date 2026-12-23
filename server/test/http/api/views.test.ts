@@ -26,7 +26,7 @@ describe('read models', () => {
     const o = buildOverview(db, config, NOW);
     expect(o.viewerName).toBe('Sam Rivera');
     expect(o.kpis).toMatchObject({ callsDone: 3, callsPlanned: 5, openAlerts: 2, familyCallsRinging: 0 });
-    expect(o.needsYou.map((a) => [a.patient.id, a.level])).toEqual([['walter-brooks', 'urgent'], ['margaret-chen', 'watch']]);
+    expect(o.needsYou.map((a) => [a.patient.id, a.level])).toEqual([['walter-brooks', 'urgent'], ['gloria-bennett', 'watch']]);
     expect(o.live).toBeNull();
   });
   test('today rows follow each patient local date', () => {
@@ -70,14 +70,14 @@ describe('read models', () => {
   });
   test('journal lists newest first and marks demo-line calls', () => {
     const { db, config } = seeded();
-    const inbound = createCall(db, { patientId: 'margaret-chen', direction: 'inbound', trigger: 'inbound', startedAt: new Date(NOW.getTime() - 60_000).toISOString() });
+    const inbound = createCall(db, { patientId: 'gloria-bennett', direction: 'inbound', trigger: 'inbound', startedAt: new Date(NOW.getTime() - 60_000).toISOString() });
     updateCallStatus(db, inbound.id, 'completed', NOW.toISOString());
     finishCall(db, inbound.id, { outcome: 'completed', level: 'green', summary: 'No symptoms reported.', openItems: [], endedAt: NOW.toISOString() });
-    const j = buildJournal(db, config, 'margaret-chen', NOW);
+    const j = buildJournal(db, config, 'gloria-bennett', NOW);
     expect(j?.entries[0]).toMatchObject({ callId: inbound.id, summary: 'Demo line call. No symptoms reported.' });
     const times = j?.entries.map((e) => e.startedAt) ?? [];
     expect([...times].sort().reverse()).toEqual(times);
-    expect(j?.family[0]).toMatchObject({ name: 'Daniel Chen', lastAlertCall: { status: 'noanswer' } });
+    expect(j?.family[0]).toMatchObject({ name: 'Marcus Bennett', lastAlertCall: { status: 'noanswer' } });
   });
   test('trends give one value per local day and null for missed days', () => {
     const { db, config } = seeded();

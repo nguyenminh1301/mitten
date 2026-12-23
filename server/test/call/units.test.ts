@@ -17,10 +17,10 @@ import { obs, symptom } from '../rules/builders.js';
 const config = parseAppConfig(JSON.parse(readFileSync(join(import.meta.dirname, '../../fixtures/config.json'), 'utf8')));
 const CFG = config.emergency;
 const patient: Patient = {
-  id: 'p', name: 'Margaret Chen', firstName: 'Margaret', phone: '+1', timeZone: 'America/Chicago', regimenTags: ['oxaliplatin'],
+  id: 'p', name: 'Gloria Bennett', firstName: 'Gloria', phone: '+1', timeZone: 'America/Chicago', regimenTags: ['oxaliplatin'],
   isDemoPersona: true, age: 58, cycleNumber: 1, cycleStartDate: '2030-01-10', callable: false,
 };
-const caregiver: Caregiver = { id: 'c', patientId: 'p', name: 'Daniel Chen', phone: '+1', relationship: 'son', priority: 1, callable: false };
+const caregiver: Caregiver = { id: 'c', patientId: 'p', name: 'Marcus Bennett', phone: '+1', relationship: 'son', priority: 1, callable: false };
 const v = (name: string, args: Record<string, unknown>) => validateToolCall({ id: '1', name, argumentsJson: JSON.stringify(args) }, config.call);
 
 describe('slots', () => {
@@ -88,12 +88,12 @@ describe('emergency guard', () => {
 describe('fixed wording', () => {
   test('greeting includes the disclaimer only when asked', () => {
     expect(welcomeGreeting(patient, true)).toContain(DISCLAIMER);
-    expect(welcomeGreeting(patient, false)).toBe('Hi, this is Mitten with your daily check-in call. Am I speaking with Margaret?');
+    expect(welcomeGreeting(patient, false)).toBe('Hi, this is Mitten with your daily check-in call. Am I speaking with Gloria?');
   });
   test('red flag script names every phrase and the caregiver', () => {
     const script = redFlagScript(['red.fever', 'red.uncontrolled_bleeding'], caregiver);
     expect(script).toContain('a fever and bleeding that will not stop');
-    expect(script).toContain("I'm letting Daniel know");
+    expect(script).toContain("I'm letting Marcus know");
     expect(redFlagScript(['red.fever'], null)).toContain('your caregiver');
   });
   test('safety lines contain no placeholders after filling', () => {

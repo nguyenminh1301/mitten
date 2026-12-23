@@ -27,6 +27,7 @@ All notable changes to this project are recorded here.
 
 ### Changed
 
+- Sample data: the demo patient is now Gloria Bennett, with her son Marcus Bennett as caregiver and a new cartoon face for each; her age, treatment and history stay the same.
 - Phone setup uses one Twilio number (`TWILIO_PHONE_NUMBER`) and the owner's phone as the demo patient (`DEMO_PATIENT_PHONE`): a red flag plays the clinic triage-line message in the same call instead of dialling a second number, and the triage-line webhook is removed.
 
 ### Removed
@@ -35,6 +36,7 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- A model request that is slow or refused is sent once more and the first answer wins, so one stalled request no longer ends the patient's call. The limit for a whole reply is now 12 seconds instead of 8.
 - When Gemini records two answers in one reply, both are saved; before, the second was glued onto the first and both were lost.
 - Calls: Mitten ends the call right after its closing line. It used to wait for every word said during the whole call, so a long call stayed open for over a minute after the goodbye.
 - Calls: when the patient says goodbye or asks to hang up or end the call, Mitten says one fixed closing line and ends the call, instead of asking the model again; the model is also told it cannot call anyone, so it no longer offers to call for help.

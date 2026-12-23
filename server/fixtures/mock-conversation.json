@@ -1,6 +1,6 @@
 [
   {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_1", "name": "record_identity", "argumentsJson": "{\"confirmed\": true}"}}]},
-  {"events": [{"type": "text", "delta": "Thanks, Margaret. Yesterday you mentioned tingling in the cold. How is it today? And have you taken your temperature this morning?"}]},
+  {"events": [{"type": "text", "delta": "Thanks, Gloria. Yesterday you mentioned tingling in the cold. How is it today? And have you taken your temperature this morning?"}]},
   {"expectUserIncludes": "98.6", "events": [{"type": "tool_call", "call": {"id": "call_2", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": false}"}}]},
   {"expectUserIncludes": "yes", "events": [{"type": "tool_call", "call": {"id": "call_3", "name": "record_temperature", "argumentsJson": "{\"measured\": true, \"value_f\": 98.6, \"patient_confirmed\": true}"}}]},
   {"events": [{"type": "text", "delta": "Got it. How would you rate the tingling from 0 to 10, and is it better, the same or worse?"}]},

@@ -11,6 +11,6 @@
   "scheduler": { "tickSeconds": 30, "ringTimeoutSeconds": 30, "catchUpMinutes": 60 },
   "dashboard": { "viewerName": "Sam Rivera", "clinicName": "Riverside Oncology", "journalDays": 14, "trendDays": 7, "retryDelayOptionsMinutes": [15, 30, 60], "missedCallOptions": [1, 2, 3], "maxMedications": 8, "sseHeartbeatSeconds": 25 },
   "llm": {
-    "dev": { "provider": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "apiKeyEnv": "GEMINI_API_KEY", "temperature": 0.3, "maxTokens": 300, "timeoutMs": 8000, "retryBackoffMs": 1000, "extraBody": {} }
+    "dev": { "provider": "gemini", "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-3.5-flash-lite", "apiKeyEnv": "GEMINI_API_KEY", "temperature": 0.3, "maxTokens": 300, "timeoutMs": 12000, "hedgeAfterMs": 2000, "retryBackoffMs": 500, "extraBody": {} }
   }
 }
